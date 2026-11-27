@@ -118,8 +118,12 @@ docker compose up -d
 
 #### Option B: Standalone (Using only `docker-compose.yml`)
 ```bash
-# Download docker-compose.yml directly
+# Linux / macOS:
 curl -O https://raw.githubusercontent.com/subhasishsaha/playstore-review-analyzer/main/docker-compose.yml
+
+# Windows PowerShell:
+curl.exe -O https://raw.githubusercontent.com/subhasishsaha/playstore-review-analyzer/main/docker-compose.yml
+# (or: Invoke-WebRequest -Uri https://raw.githubusercontent.com/subhasishsaha/playstore-review-analyzer/main/docker-compose.yml -OutFile docker-compose.yml)
 
 # Launch the full stack
 docker compose up -d
