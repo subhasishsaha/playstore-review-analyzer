@@ -1,5 +1,5 @@
 services:
-  # Official Ollama LLM Service from Docker Hub
+  # Official Ollama LLM Service with automated model pre-pulling
   ollama:
     image: ollama/ollama:latest
     container_name: playstore-ollama
@@ -11,6 +11,11 @@ services:
       - playstore-net
     environment:
       - OLLAMA_HOST=0.0.0.0:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3.5:0.8b}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - "ollama serve & pid=$$!; until ollama list >/dev/null 2>&1; do sleep 1; done && ollama pull $${OLLAMA_MODEL:-qwen3.5:0.8b} && trap 'kill $$pid' TERM INT && wait $$pid"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "ollama", "list"]
@@ -18,20 +23,6 @@ services:
       timeout: 5s
       retries: 5
       start_period: 5s
-
-  # Automated Model Puller: fetches the configured LLM once Ollama daemon is healthy
-  ollama-model-init:
-    image: ollama/ollama:latest
-    container_name: playstore-ollama-init
-    environment:
-      - OLLAMA_HOST=ollama:11434
-    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen3.5:0.8b}"]
-    depends_on:
-      ollama:
-        condition: service_healthy
-    networks:
-      - playstore-net
-    restart: "no"
 
   # Play Store Review Analyzer Application (fetched from Docker Hub or built locally)
   web:
@@ -53,8 +44,6 @@ services:
     depends_on:
       ollama:
         condition: service_healthy
-      ollama-model-init:
-        condition: service_completed_successfully
     networks:
       - playstore-net
     restart: unless-stopped

@@ -100,11 +100,10 @@ To run the application locally, **Docker and Docker Compose** are the only requi
 
 ## 4. Local Setup Guide
 
-The application is deployed using **Docker Compose**, which orchestrates three cooperative services on an isolated internal network:
+The application is deployed using **Docker Compose**, which orchestrates two cooperative services on an isolated internal network:
 
-1. **`ollama`**: Runs the official Ollama daemon (`ollama/ollama:latest`) from Docker Hub with persistent model storage.
-2. **`ollama-model-init`**: Automatically pulls the configured LLM (`qwen3.5:0.8b` by default) into the shared volume once the Ollama daemon becomes healthy.
-3. **`web`**: Runs the Play Store Review Analyzer application (`subhasishsaha/playstore-review-analyzer:latest`), exposing the dashboard and REST API.
+1. **`ollama`**: Runs the official Ollama daemon (`ollama/ollama:latest`) from Docker Hub, automatically pulling and caching the configured LLM (`qwen3.5:0.8b` by default) into persistent volume storage (`playstore_ollama_models`) on startup.
+2. **`web`**: Runs the Play Store Review Analyzer application (`subhasishsaha/playstore-review-analyzer:latest`), exposing the dashboard and REST API once the Ollama service is healthy.
 
 ### Quick Start
 
