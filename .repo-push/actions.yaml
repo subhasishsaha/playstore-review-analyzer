@@ -8,4 +8,4 @@ actions:
 
   - name: docker-publish
     platforms: [github]
-    description: "Build and push production Docker container image to Docker Hub using Buildx, GitHub Actions cache, and repository secrets on push to main or release tags"
+    description: "Build and push production Docker container image to Docker Hub with latest tag on push to main"
