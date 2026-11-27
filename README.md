@@ -158,9 +158,9 @@ cp .env.example .env
 | `DEFAULT_REVIEW_COUNT` | `100` | Default review count fetched per query (10–500) |
 | `DEFAULT_LANG` | `en` | Default review language filter |
 | `DEFAULT_COUNTRY` | `us` | Default Google Play Store country store code |
-| `APP_IMAGE` | `subhasishsaha/playstore-review-analyzer:latest` | Application image pulled from Docker Hub |
+| `APP_IMAGE` | `subhasishsaha/playstore-review-analyzer:latest` | Pre-built application image pulled from Docker Hub |
 
-*(If building from source locally instead of pulling the pre-built image, run `docker compose up --build -d`)*
+Production images are automatically built from the `Dockerfile` via GitHub Actions and published to Docker Hub (`subhasishsaha/playstore-review-analyzer:latest`). Users do not need to build anything locally.
 
 ---
 
