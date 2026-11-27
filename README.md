@@ -3,275 +3,272 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-blue)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688.svg)](https://fastapi.tiangolo.com/)
-[![Tests](https://img.shields.io/badge/Tests-53%20Passed-brightgreen)](tests/)
+[![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED.svg)](docker-compose.yml)
+[![Tests](https://img.shields.io/badge/Tests-Automated%20Suite-brightgreen)](tests/)
 
-A modern full-stack web application and REST API for scraping, analyzing, and synthesizing user feedback from the Google Play Store using Deep Learning (RoBERTa), Ensemble Machine Learning, and local LLM reasoning (Ollama).
-
----
-
-## 🌟 Key Features
-
-- **Binary Sentiment Classification**: Deep learning inference powered by fine-tuned **RoBERTa** classifying user feedback into Positive and Negative sentiments.
-- **Multi-Label Aspect Categorization**: TF-IDF feature extraction combined with an ensemble classifier (**Random Forest + XGBoost**) automatically tagging reviews with actionable aspect categories (*Bugs*, *UI/UX*, *Login Problems*, *Performance*, *Features*).
-- **Local AI Developer Suggestions & Dynamic Model Auto-Pull**: Synthesizes structured, technical engineering recommendations for negative review clusters using local LLMs (**Qwen 3.5**, **LLaMA 3.2**, **Mistral**, etc.). If a requested model is missing, the backend automatically pulls it on-demand via the Ollama client.
-- **Modern Responsive Dashboard**: Pure HTML5/CSS3/JavaScript (ES6+) UI featuring glassmorphism styling, live KPI metric cards, searchable/filterable review tables, and interactive **Chart.js** data visualizations.
-- **FastAPI REST API**: High-performance asynchronous API endpoints (`/api/analyze`, `/api/models`, `/api/health`, `/docs`) with automated static frontend serving, CORS support, and OpenAPI documentation.
-- **Zero-Dependency Node Server**: Optional lightweight Node.js server on port 3000 for standalone frontend development with transparent reverse-proxying of `/api/*` endpoints to FastAPI on port 8000.
+An end-to-end feedback analysis platform and REST API for scraping, categorizing, and synthesizing user feedback from the Google Play Store. Powered by fine-tuned Deep Learning (RoBERTa), Ensemble Machine Learning (Random Forest + XGBoost), and local LLM reasoning (Ollama).
 
 ---
 
-## 🏗️ System Architecture
+## 1. Project Overview & Capabilities
+
+Play Store Review Analyzer helps developers, product managers, and QA teams turn overwhelming volumes of app reviews into prioritized, actionable engineering tasks.
+
+### Core Capabilities
+
+- **Automated Review Scraping**: Fetches live reviews on-demand for any valid Google Play Store app package using `google-play-scraper` with customizable sorting (*Most Relevant*, *Newest*) and review volume (10–500).
+- **Binary Sentiment Classification**: Employs a fine-tuned **RoBERTa** (`FacebookAI/roberta-base`) PyTorch model with INT8 dynamic quantization for high-throughput, low-latency CPU inference classifying reviews into *Positive* and *Negative*.
+- **Multi-Label Aspect Categorization**: Extracts TF-IDF linguistic features and runs an ensemble voting classifier (**Random Forest + XGBoost**) to automatically tag feedback with key operational categories: *Bugs*, *UI/UX*, *Login Problems*, *Performance*, and *Features*.
+- **Local AI Engineering Recommendations**: Clusters negative reviews by category and prompts a local LLM via **Ollama** (**Qwen 3.5**, **LLaMA 3.2**, **Mistral**, etc.) to generate concrete, high-impact fixes. If a requested model is missing locally, the backend automatically pulls it on-demand.
+- **Glassmorphic Analytics Dashboard**: A responsive single-page web interface built with vanilla HTML5, CSS3, JavaScript (ES6+), and **Chart.js**—featuring live KPI cards, interactive sentiment and aspect distribution charts, and a filterable, paginated review explorer.
+- **High-Performance FastAPI Backend**: Complete with native GZip response compression (75–85% payload reduction), in-memory LRU/TTL caching for repeat queries (<10ms response), startup model pre-warming, and OpenAPI/Swagger documentation (`/docs`).
+
+---
+
+## 2. Project Structure & Navigation
+
+The repository is modularized into distinct backend, frontend, model, script, and documentation directories:
 
 ```text
-Play Store Review Analyzer
-├── frontend/             # Python-independent Web UI (HTML5, CSS3, JS, Chart.js)
-│   ├── index.html        # Responsive dashboard interface
-│   ├── styles.css        # Modern glassmorphism CSS design system
-│   ├── app.js            # Client-side analytics, state & Chart.js charts
-│   ├── server.js         # Lightweight Node.js server with API proxying
-│   ├── favicon.svg       # SVG application icon
-│   └── package.json      # Node scripts (`npm start`)
-├── src/                  # Modular backend & ML pipeline
-│   ├── api.py            # FastAPI REST API & static asset mounting
-│   ├── app.py            # Application entrypoint (Uvicorn launcher)
-│   ├── config.py         # Configuration constants & environment resolution
-│   ├── models.py         # PyTorch RoBERTa & Ensemble model bundle loading
-│   ├── pipeline.py       # Orchestration (Scrape -> Clean -> Predict -> Suggest)
-│   ├── preprocessing.py  # Regex cleaning, emoji removal, English filtering
-│   ├── scraper.py        # Play Store review fetching via google_play_scraper
-│   └── suggestions.py    # Negative review grouping & Ollama LLM prompting
-├── Models/               # ML & Deep Learning artifacts (excluded from git via .gitkeep)
-│   ├── ensemble_models/  # Trained ensemble classifier, MultiLabelBinarizer & TF-IDF
-│   └── sentiment_model/  # Fine-tuned RoBERTa PyTorch weights (best_model_state.bin)
-├── scripts/              # Operational, caching & cloud utility scripts
-│   ├── README.md         # Guide to utility scripts
-│   ├── score.py          # Azure ML scoring endpoint script
-│   ├── update_local_model.py # RoBERTa model/tokenizer caching utility
-│   └── upload_model_to_hf.py # Hugging Face Model Hub upload automation
-├── Dataset/              # Historical annotated benchmark dataset (gpreviews_2.csv)
-├── Notebooks/            # Research, training & exploration Jupyter notebooks
-├── Review/               # Academic conference paper, presentation & SOP deliverables
-├── docs/                 # Architectural documentation & project specifications
-│   └── PROJECT_STRUCTURE.md # Comprehensive directory & component breakdown
-├── tests/                # Automated test suite (53 unit & integration tests)
-├── .env.example          # Sanitized template for environment variables
-├── .gitattributes        # Git line ending configuration
-├── .gitignore            # Git ignore rules for virtual environments, caches, models
-├── CODE_OF_CONDUCT.md    # Contributor Covenant community standards
-├── CONTRIBUTING.md       # Contribution guidelines & testing standards
-├── LICENSE               # Apache 2.0 license
-├── README.md             # Project documentation & quickstart guide
-├── requirements.txt      # Python dependencies (FastAPI, PyTorch, Ollama, etc.)
-└── SECURITY.md           # Security policy and vulnerability disclosure protocol
+playstore-review-analyzer/
+├── frontend/                     # Python-independent Web UI
+│   ├── index.html                # Responsive glassmorphism dashboard
+│   ├── styles.css                # Modern CSS design system & animations
+│   ├── app.js                    # Client-side analytics, state & Chart.js charts
+│   ├── server.js                 # Optional Node.js proxy server (port 3000)
+│   ├── favicon.svg               # Application icon
+│   └── package.json              # Frontend npm scripts (`npm start`)
+├── src/                          # Core Python backend & ML pipeline
+│   ├── api.py                    # FastAPI REST API, GZip middleware & static mounting
+│   ├── app.py                    # Server launcher script (`python src/app.py`)
+│   ├── config.py                 # Centralized configuration & environment resolution
+│   ├── models.py                 # RoBERTa INT8 loader, tokenizer & ensemble predictor
+│   ├── pipeline.py               # Orchestrator (Scrape -> Clean -> Classify -> Suggest)
+│   ├── preprocessing.py          # Pre-compiled regex cleaning & English filtering
+│   ├── scraper.py                # Review scraping via google_play_scraper
+│   └── suggestions.py            # Review grouping & Ollama client integration
+├── Models/                       # Model artifacts directory (weights gitignored via .gitkeep)
+│   ├── ensemble_models/          # Trained ensemble classifier, MultiLabelBinarizer, TF-IDF
+│   └── sentiment_model/          # Fine-tuned RoBERTa PyTorch weights (best_model_state.bin)
+├── scripts/                      # Operational & maintenance utilities
+│   ├── README.md                 # Scripts documentation & execution guide
+│   ├── score.py                  # Azure Machine Learning scoring endpoint script
+│   ├── update_local_model.py     # Base RoBERTa model/tokenizer caching utility
+│   └── upload_model_to_hf.py     # Hugging Face Hub upload automation
+├── tests/                        # Automated unit and integration test suite
+│   ├── test_api.py               # FastAPI endpoint & static asset tests
+│   ├── test_config.py            # Environment & default configuration tests
+│   ├── test_models.py            # Resource resolution & prediction alignment tests
+│   ├── test_pipeline.py          # Data sanitization & pipeline orchestration tests
+│   ├── test_preprocessing.py     # Text cleaning & language detection tests
+│   └── test_suggestions.py       # Review grouping & Ollama prompting tests
+├── docs/                         # Extended project specifications
+│   └── PROJECT_STRUCTURE.md      # Detailed architectural & component documentation
+├── .github/workflows/            # CI/CD automation
+│   ├── ci.yml                    # Automated unittest matrix (Python 3.10, 3.11, 3.12)
+│   └── docker-publish.yml        # Docker Hub automated container build & push
+├── .repo-push/                   # Repo-push publication configuration
+│   ├── config.yaml               # Target remotes & exclusions config
+│   └── actions.yaml              # Declarative CI/CD action recipes
+├── Dataset/                      # Benchmark dataset (gpreviews_2.csv)
+├── Notebooks/                    # Exploratory & model training Jupyter notebooks
+├── Review/                       # Conference paper, slides & academic deliverables
+├── Dockerfile                    # Multi-stage production container definition
+├── docker-compose.yml            # Multi-service stack (FastAPI + Ollama + Model Puller)
+├── .dockerignore                 # Container build exclusion rules
+├── .env.example                  # Environment variable template
+├── .gitignore                    # Git ignore specifications
+├── LICENSE                       # Apache 2.0 license
+├── README.md                     # Project documentation
+└── requirements.txt              # Production Python dependencies
 ```
 
-For an exhaustive breakdown of individual modules, see [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md).
+For a comprehensive file-by-file breakdown, refer to [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md).
 
 ---
 
-## 🚀 Quick Start
+## 3. Prerequisites
 
-### 1. Docker Compose Setup (Recommended)
+Before running the project locally, ensure your environment meets the following requirements:
 
-Run the full stack—FastAPI backend, pre-warmed ML inference, pure JS dashboard, and Ollama with automated model pre-pulling—in isolated containers:
+### System & Runtime Requirements
+
+| Dependency | Minimum Version | Recommended | Notes |
+| :--- | :--- | :--- | :--- |
+| **Operating System** | Windows 10/11, macOS, or Linux | Windows 11 / Ubuntu 22.04+ | Cross-platform compatibility |
+| **Python** | `3.10` | `3.10` – `3.12` | Required for native virtual environment |
+| **RAM** | `4 GB` | `8 GB+` | Needed to load models and local LLM simultaneously |
+| **Disk Space** | `3 GB` | `5 GB+` | Holds Python dependencies, model weights, and LLM |
+
+### Service Dependencies
+
+1. **Ollama** *(Required for AI suggestions)*:
+   - Download and install Ollama from [ollama.ai](https://ollama.ai).
+   - Ensure the Ollama daemon is running (`ollama serve`).
+   - Default model: `qwen3.5:0.8b` (can be pulled via `ollama pull qwen3.5:0.8b`, or pulled automatically by the backend on first query).
+2. **Docker & Docker Compose** *(Optional, for containerized setup)*:
+   - [Docker Desktop](https://www.docker.com/products/docker-desktop/) on Windows/macOS, or Docker Engine + Compose plugin on Linux.
+3. **Node.js 18+** *(Optional)*:
+   - Only needed if you plan to run the standalone frontend proxy server in `frontend/`.
+
+---
+
+## 4. Local Setup Guide
+
+Choose either **Docker Compose** (recommended, zero host pollution) or a **Native Python Virtual Environment**.
+
+### Method A: Docker Compose Setup (Recommended)
+
+Docker Compose starts the FastAPI application, the official Ollama daemon, and an automated model pre-puller on a shared internal bridge network with persistent volume caching:
 
 ```bash
 # 1. Clone the repository
 git clone https://github.com/subhasishsaha/playstore-review-analyzer.git
 cd playstore-review-analyzer
 
-# 2. Launch FastAPI web app and Ollama with persistent model caching
+# 2. Start the full stack in detached mode
 docker compose up -d
 
-# 3. View startup and initialization logs
+# 3. View startup, model pulling, and server logs
 docker compose logs -f
 ```
 
-- Open **`http://localhost:8000`** in your browser to access the dashboard.
-- Models are persisted in the `playstore_ollama_models` Docker volume across restarts.
+- **Dashboard**: Access the web UI at [`http://localhost:8000`](http://localhost:8000).
+- **Interactive API Docs**: View Swagger/OpenAPI docs at [`http://localhost:8000/docs`](http://localhost:8000/docs).
+- **Model Persistence**: LLM weights are saved to the `playstore_ollama_models` Docker volume and persist across container rebuilds.
 
----
-
-### 2. Local Python Setup
-
+To stop the containers:
 ```bash
-# 1. Clone the repository
-git clone https://github.com/subhasishsaha/playstore-review-analyzer.git
-cd playstore-review-analyzer
-
-# 2. Create and activate a virtual environment
-python -m venv .venv
-# On Windows:
-.\.venv\Scripts\activate
-# On Linux/macOS:
-source .venv/bin/activate
-
-# 3. Install dependencies
-pip install -r requirements.txt
-
-# 4. (Optional) Configure environment variables
-copy .env.example .env  # On Linux/macOS: cp .env.example .env
-
-# 5. Launch the application
-python src/app.py
+docker compose down
 ```
 
-Open **`http://localhost:8000`** in your browser to access the dashboard.  
-Visit **`http://localhost:8000/docs`** for interactive OpenAPI / Swagger API documentation.
+---
+
+### Method B: Native Python Setup
+
+#### Step 1: Clone the Repository
+```bash
+git clone https://github.com/subhasishsaha/playstore-review-analyzer.git
+cd playstore-review-analyzer
+```
+
+#### Step 2: Create and Activate a Virtual Environment
+```bash
+# Create virtual environment
+python -m venv .venv
+
+# Activate on Windows (Command Prompt / PowerShell):
+.\.venv\Scripts\activate
+
+# Activate on Linux / macOS:
+source .venv/bin/activate
+```
+
+#### Step 3: Install Dependencies
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+#### Step 4: Start the Local Ollama Daemon
+In a separate terminal, launch Ollama and pull the default lightweight model:
+```bash
+ollama serve
+ollama pull qwen3.5:0.8b
+```
+
+#### Step 5: (Optional) Configure Environment Variables
+Copy the template configuration file if you wish to customize port, host, or model settings:
+```bash
+# Windows:
+copy .env.example .env
+
+# Linux / macOS:
+cp .env.example .env
+```
+
+#### Step 6: Launch the Application
+```bash
+python src/app.py
+```
+*(Alternatively, run directly via Uvicorn: `uvicorn src.api:app --host 127.0.0.1 --port 8000 --reload`)*
+
+- Open [`http://localhost:8000`](http://localhost:8000) in your browser.
+- Open [`http://localhost:8000/docs`](http://localhost:8000/docs) for the OpenAPI interactive explorer.
 
 ---
 
-### 3. Optional: Run Frontend via Node.js
+### Optional: Standalone Frontend Proxy Server
 
-You can also run the frontend independently using the zero-dependency Node.js server:
-
+If developing UI features independently, run the Node.js server inside `frontend/`:
 ```bash
 cd frontend
 npm start
 ```
-
-The Node.js server runs at `http://localhost:3000` and automatically proxies all `/api/*` requests to FastAPI on port 8000.
-
----
-
-## 🔌 REST API Reference
-
-### 1. Health Check
-`GET /api/health`
-
-```bash
-curl -X GET "http://localhost:8000/api/health"
-```
-
-**Response:**
-```json
-{
-  "status": "online",
-  "service": "Play Store Review Analyzer API",
-  "ollama_model": "qwen3.5:0.8b"
-}
-```
+The Node.js server runs at `http://localhost:3000` and automatically proxies all `/api/*` network calls to FastAPI on port 8000.
 
 ---
 
-### 2. List Installed Ollama Models
-`GET /api/models`
+### Configuration Reference
 
-```bash
-curl -X GET "http://localhost:8000/api/models"
-```
-
-**Response:**
-```json
-{
-  "default_model": "qwen3.5:0.8b",
-  "installed_models": [
-    "qwen3.5:0.8b",
-    "llama3.2:1b"
-  ]
-}
-```
-
----
-
-### 3. Analyze App Reviews
-`POST /api/analyze`
-
-Scrapes live reviews, executes sentiment classification and aspect tagging, and generates local LLM developer suggestions.
-
-**Request Payload:**
-```json
-{
-  "app_id": "com.spotify.music",
-  "count": 100,
-  "sort_order": "Most Relevant",
-  "ollama_model": "qwen3.5:0.8b"
-}
-```
-
-**cURL Example:**
-```bash
-curl -X POST "http://localhost:8000/api/analyze" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "app_id": "com.spotify.music",
-    "count": 100,
-    "sort_order": "Most Relevant",
-    "ollama_model": "qwen3.5:0.8b"
-  }'
-```
-
-**Response Format:**
-```json
-{
-  "status": "success",
-  "app_id": "com.spotify.music",
-  "total": 100,
-  "summary": {
-    "total": 100,
-    "positive_count": 68,
-    "negative_count": 32,
-    "positive_percentage": 68.0,
-    "negative_percentage": 32.0,
-    "labels_distribution": {
-      "bugs": 18,
-      "ui/ux": 12,
-      "performance": 8,
-      "features": 5
-    }
-  },
-  "suggestions_markdown": "### Suggestions for: **Bugs**\n1. Fix intermittent playback buffering...\n2. Resolve audio pause glitches...",
-  "reviews": [
-    {
-      "reviewId": "gp:AOqpTOE...",
-      "userName": "Alex",
-      "content": "Great music selection but crashes after update.",
-      "score": 2,
-      "sentiment": "Negative",
-      "labels": ["bugs", "performance"],
-      "at": "2026-01-15"
-    }
-  ]
-}
-```
-
----
-
-## ⚙️ Configuration & Environment Variables
+All application settings can be configured via environment variables or a root `.env` file:
 
 | Variable | Default Value | Description |
 | :--- | :--- | :--- |
-| `HOST` | `127.0.0.1` | Network bind address for the API server |
-| `PORT` | `8000` | Port for the FastAPI server |
-| `OLLAMA_BASE_URL` | `http://localhost:11434` | Endpoint URL of the Ollama inference server |
+| `HOST` | `127.0.0.1` | Network interface for FastAPI server |
+| `PORT` | `8000` | Port for FastAPI server |
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama server API URL (`http://ollama:11434` in Docker) |
 | `OLLAMA_MODEL` | `qwen3.5:0.8b` | Default LLM model for suggestion synthesis |
-| `DEFAULT_REVIEW_COUNT` | `100` | Default review count fetched per query (10 - 500) |
+| `DEFAULT_REVIEW_COUNT` | `100` | Default review count fetched per query (10 – 500) |
+| `DEFAULT_LANG` | `en` | Review language filter |
+| `DEFAULT_COUNTRY` | `us` | Google Play Store country store code |
 
 ---
 
-## 🛠️ Utility & Maintenance Scripts
+## 5. Testing & Verification
 
-All operational and maintenance scripts reside in [`scripts/`](scripts/):
+The project includes an automated test suite covering API routing, ML models, preprocessing logic, Ollama integration, and configuration validation.
 
-- [`scripts/update_local_model.py`](scripts/update_local_model.py): Downloads and caches the base RoBERTa model (`FacebookAI/roberta-base`) and tokenizer locally.
-- [`scripts/upload_model_to_hf.py`](scripts/upload_model_to_hf.py): Automates uploading model weights and preprocessors to the Hugging Face Hub (`ssaha007/playstore-models`).
-- [`scripts/score.py`](scripts/score.py): Production scoring script for deploying the sentiment model onto Azure Machine Learning endpoints.
+### Running the Full Test Suite
 
-See [scripts/README.md](scripts/README.md) for execution instructions.
-
----
-
-## 🧪 Testing
-
-The repository includes a comprehensive 53-test automated unit and integration suite covering API endpoints, model listings, preprocessing edge cases, Ollama model auto-pulling verification, and inference output alignment.
-
-Run tests using the project virtual environment:
+With your virtual environment activated:
 ```bash
 python -m unittest discover -s tests
 ```
+
+### Running Specific Test Modules
+
+```bash
+# 1. API endpoint & static asset routing tests
+python -m unittest tests/test_api.py
+
+# 2. Text preprocessing & language filtering tests
+python -m unittest tests/test_preprocessing.py
+
+# 3. Ollama prompting & review grouping tests
+python -m unittest tests/test_suggestions.py
+
+# 4. End-to-end pipeline & JSON sanitization tests
+python -m unittest tests/test_pipeline.py
+
+# 5. Configuration & constants validation tests
+python -m unittest tests/test_config.py
+
+# 6. Model path resolution & predictions tests
+python -m unittest tests/test_models.py
+```
+
+### Test Suite Coverage Breakdown
+
+- **`tests/test_api.py`**: Verifies `/api/health`, `/api/models`, `/api/analyze` request validation, HTTP 400/422/500 error handling, CORS headers, favicon serving, and root dashboard delivery.
+- **`tests/test_models.py`**: Validates artifact paths in `Models/`, empty and mixed input handling, label output structures, and sentiment class alignment.
+- **`tests/test_preprocessing.py`**: Tests URL stripping, HTML removal, emoji sanitation, non-string edge cases, whole-text English fast-path, and sentence-level fallback filtering.
+- **`tests/test_pipeline.py`**: Validates `_sanitize_for_json` across dates, NumPy arrays, NaN values, Pandas timestamps, and nested dictionaries; validates `analyze_reviews_data` input constraints.
+- **`tests/test_suggestions.py`**: Validates negative review aggregation, model name normalization, Ollama client timeouts, reasoning model `<think>` tag stripping, and model availability checks.
+- **`tests/test_config.py`**: Tests sort mappings, default review limits, Hugging Face artifact filenames, and Ollama configuration defaults.
 
 ---
 
 ## 📄 License
 
-This project is licensed under the Apache 2.0 License. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the Apache 2.0 License. See the [LICENSE](LICENSE) file for complete details.
