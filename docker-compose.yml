@@ -1,5 +1,5 @@
 services:
-  # Official Ollama LLM Service
+  # Official Ollama LLM Service from Docker Hub
   ollama:
     image: ollama/ollama:latest
     container_name: playstore-ollama
@@ -9,42 +9,52 @@ services:
       - ollama_models:/root/.ollama
     networks:
       - playstore-net
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11434
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:11434/ || exit 1"]
+      test: ["CMD", "ollama", "list"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 5s
 
-  # Automated Model Puller: pulls default qwen3.5:0.8b model once Ollama is ready
+  # Automated Model Puller: fetches the configured LLM once Ollama daemon is healthy
   ollama-model-init:
-    image: curlimages/curl:latest
+    image: ollama/ollama:latest
     container_name: playstore-ollama-init
+    environment:
+      - OLLAMA_HOST=ollama:11434
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen3.5:0.8b}"]
     depends_on:
       ollama:
         condition: service_healthy
     networks:
       - playstore-net
-    entrypoint: ["sh", "-c", "curl -s -X POST http://ollama:11434/api/pull -d '{\"model\": \"qwen3.5:0.8b\"}'"]
     restart: "no"
 
-  # Play Store Review Analyzer Web Application
+  # Play Store Review Analyzer Application (fetched from Docker Hub or built locally)
   web:
+    image: ${APP_IMAGE:-subhasishsaha/playstore-review-analyzer:latest}
     build:
       context: .
       dockerfile: Dockerfile
-    image: playstore-review-analyzer:latest
     container_name: playstore-analyzer-web
     ports:
-      - "8000:8000"
+      - "${PORT:-8000}:8000"
     environment:
-      - OLLAMA_BASE_URL=http://ollama:11434
-      - OLLAMA_MODEL=qwen3.5:0.8b
+      - HOST=0.0.0.0
       - PORT=8000
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3.5:0.8b}
+      - DEFAULT_REVIEW_COUNT=${DEFAULT_REVIEW_COUNT:-100}
+      - DEFAULT_LANG=${DEFAULT_LANG:-en}
+      - DEFAULT_COUNTRY=${DEFAULT_COUNTRY:-us}
     depends_on:
       ollama:
         condition: service_healthy
+      ollama-model-init:
+        condition: service_completed_successfully
     networks:
       - playstore-net
     restart: unless-stopped

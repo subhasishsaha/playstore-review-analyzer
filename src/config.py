@@ -46,9 +46,13 @@ SENTIMENT_BATCH_SIZE = 32
 MAX_SEQUENCE_LENGTH = 256
 
 
-DEFAULT_REVIEW_COUNT = 100
-DEFAULT_LANG = "en"
-DEFAULT_COUNTRY = "us"
+try:
+    DEFAULT_REVIEW_COUNT = int(os.getenv("DEFAULT_REVIEW_COUNT", "100").strip() or 100)
+except (ValueError, TypeError):
+    DEFAULT_REVIEW_COUNT = 100
+
+DEFAULT_LANG = os.getenv("DEFAULT_LANG", "en").strip() or "en"
+DEFAULT_COUNTRY = os.getenv("DEFAULT_COUNTRY", "us").strip() or "us"
 
 # UI Display
 DISPLAY_COLUMNS = ['userName', 'content', 'at', 'appVersion', 'sentiment', 'labels']

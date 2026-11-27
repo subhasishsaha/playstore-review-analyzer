@@ -18,10 +18,11 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
-# Copy application source, frontend dashboard, and documentation
+# Copy application source, frontend dashboard, models, and documentation
 COPY src/ ./src/
 COPY frontend/ ./frontend/
 COPY docs/ ./docs/
+COPY Models/ ./Models/
 
 # Create and switch to non-root user for security
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
