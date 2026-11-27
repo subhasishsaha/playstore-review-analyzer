@@ -1,9 +1,9 @@
 # Play Store Review Analyzer 📱
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Docker Hub](https://img.shields.io/badge/Docker%20Hub-playstore--review--analyzer-blue?logo=docker)](https://hub.docker.com/r/subhasishsaha/playstore-review-analyzer)
 [![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED.svg)](docker-compose.yml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688.svg)](https://fastapi.tiangolo.com/)
-[![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-blue)](https://www.python.org/)
 [![Tests](https://img.shields.io/badge/Tests-Automated%20Suite-brightgreen)](tests/)
 
 An end-to-end user feedback intelligence platform and REST API for scraping, categorizing, and synthesizing reviews from the Google Play Store. Powered by fine-tuned Deep Learning (RoBERTa), Ensemble Machine Learning (Random Forest + XGBoost), and local LLM reasoning (Ollama).
@@ -68,7 +68,7 @@ playstore-review-analyzer/
 ├── .github/workflows/            # CI/CD automation
 │   ├── ci.yml                    # Automated unittest matrix (Python 3.10, 3.11, 3.12)
 │   └── docker-publish.yml        # Docker Hub container build & push workflow
-├── docker-compose.yml            # Multi-service stack (FastAPI + Ollama + Model Puller)
+├── docker-compose.yml            # Multi-service stack (FastAPI + Ollama with auto-pull)
 ├── Dockerfile                    # Multi-stage production container definition
 ├── .dockerignore                 # Container build exclusion rules
 ├── .env.example                  # Environment variable template
@@ -107,15 +107,26 @@ The application is deployed using **Docker Compose**, which orchestrates two coo
 
 ### Quick Start
 
+You can run the entire platform by cloning the repository or simply downloading `docker-compose.yml`:
+
+#### Option A: Clone the Repository
 ```bash
-# 1. Clone the repository
 git clone https://github.com/subhasishsaha/playstore-review-analyzer.git
 cd playstore-review-analyzer
-
-# 2. Launch the entire application stack
 docker compose up -d
+```
 
-# 3. Follow startup and model initialization progress
+#### Option B: Standalone (Using only `docker-compose.yml`)
+```bash
+# Download docker-compose.yml directly
+curl -O https://raw.githubusercontent.com/subhasishsaha/playstore-review-analyzer/main/docker-compose.yml
+
+# Launch the full stack
+docker compose up -d
+```
+
+Follow startup and model initialization progress:
+```bash
 docker compose logs -f
 ```
 
@@ -161,6 +172,8 @@ cp .env.example .env
 | `APP_IMAGE` | `subhasishsaha/playstore-review-analyzer:latest` | Pre-built application image pulled from Docker Hub |
 
 Production images are automatically built from the `Dockerfile` via GitHub Actions and published to Docker Hub (`subhasishsaha/playstore-review-analyzer:latest`). Users do not need to build anything locally.
+
+*(Developers modifying source files locally can rebuild the image at any time with `docker build -t subhasishsaha/playstore-review-analyzer:latest .`)*
 
 ---
 
