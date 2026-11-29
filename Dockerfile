@@ -4,7 +4,8 @@ FROM python:3.10-slim
 # Prevent Python from writing .pyc files and buffer stdout/stderr
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PORT=8000
+    PORT=8000 \
+    OLLAMA_BASE_URL="http://host.docker.internal:11434"
 
 WORKDIR /app
 

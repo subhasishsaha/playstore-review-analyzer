@@ -2,13 +2,12 @@
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-playstore--review--analyzer-blue?logo=docker)](https://hub.docker.com/r/subhasishsaha/playstore-review-analyzer)
-[![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED.svg)](docker-compose.yml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688.svg)](https://fastapi.tiangolo.com/)
 [![Tests](https://img.shields.io/badge/Tests-Automated%20Suite-brightgreen)](tests/)
 
 An end-to-end user feedback intelligence platform and REST API for scraping, categorizing, and synthesizing reviews from the Google Play Store. Powered by fine-tuned Deep Learning (RoBERTa), Ensemble Machine Learning (Random Forest + XGBoost), and local LLM reasoning (Ollama).
 
-Designed to run locally with zero host pollution using **Docker Compose**.
+Runs in a single lightweight Docker container connecting directly to your host machine's Ollama instance via `host.docker.internal`.
 
 ---
 
@@ -21,7 +20,7 @@ Play Store Review Analyzer helps developers, product managers, and QA teams turn
 - **Live Review Scraping**: Fetches live reviews on-demand for any Google Play Store application package using `google-play-scraper`, with configurable sorting (*Most Relevant*, *Newest*) and review volume (10–500).
 - **Binary Sentiment Classification**: Employs a fine-tuned **RoBERTa** (`FacebookAI/roberta-base`) PyTorch model with INT8 dynamic quantization for high-throughput, low-latency CPU inference classifying reviews into *Positive* and *Negative*.
 - **Multi-Label Aspect Categorization**: Extracts TF-IDF linguistic features and runs an ensemble voting classifier (**Random Forest + XGBoost**) to automatically tag feedback with key operational categories: *Bugs*, *UI/UX*, *Login Problems*, *Performance*, and *Features*.
-- **Local AI Engineering Recommendations**: Clusters negative reviews by category and prompts a local LLM via **Ollama** (**Qwen 3.5**, **LLaMA 3.2**, **Mistral**, etc.) to generate concrete, prioritized fixes. Missing models are automatically pulled on-demand.
+- **Local AI Engineering Recommendations**: Clusters negative reviews by category and prompts your host machine's **Ollama** LLM (**Qwen 3.5**, **LLaMA 3.2**, **Mistral**, etc.) via `host.docker.internal` to generate concrete, prioritized fixes.
 - **Glassmorphic Analytics Dashboard**: A responsive single-page web interface built with vanilla HTML5, CSS3, JavaScript (ES6+), and **Chart.js**—featuring live KPI cards, interactive sentiment and aspect distribution charts, and a filterable, paginated review explorer.
 - **High-Performance FastAPI Backend**: Complete with native GZip response compression (75–85% payload reduction), in-memory query caching for repeat requests, startup model pre-warming, and interactive OpenAPI documentation (`/docs`).
 
@@ -29,7 +28,7 @@ Play Store Review Analyzer helps developers, product managers, and QA teams turn
 
 ## 2. Project Structure & Navigation
 
-The repository is modularized into distinct backend, frontend, model, script, and container directories:
+The repository is organized into modular backend, frontend, model, script, and container directories:
 
 ```text
 playstore-review-analyzer/
@@ -68,7 +67,6 @@ playstore-review-analyzer/
 ├── .github/workflows/            # CI/CD automation
 │   ├── ci.yml                    # Automated unittest matrix (Python 3.10, 3.11, 3.12)
 │   └── docker-publish.yml        # Docker Hub container build & push workflow
-├── docker-compose.yml            # Multi-service stack (FastAPI + Ollama with auto-pull)
 ├── Dockerfile                    # Multi-stage production container definition
 ├── .dockerignore                 # Container build exclusion rules
 ├── .env.example                  # Environment variable template
@@ -84,98 +82,109 @@ For a detailed file-by-file component breakdown, refer to [docs/PROJECT_STRUCTUR
 
 ## 3. Prerequisites
 
-To run the application locally, **Docker and Docker Compose** are the only required software. You do not need to install Python, Ollama, or Node.js on your host machine.
+To run the platform locally, you only need **Docker** and **Ollama** installed on your host machine:
+
+### Software Requirements
+
+1. **Docker**: [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows / macOS) or Docker Engine (Linux).
+2. **Ollama**: Installed natively on your host machine from [ollama.ai](https://ollama.ai).
 
 ### System Requirements
 
 | Requirement | Minimum | Recommended | Notes |
 | :--- | :--- | :--- | :--- |
 | **Operating System** | Windows 10/11, macOS, or Linux | Windows 11 / Ubuntu 22.04+ / macOS 13+ | Cross-platform container support |
-| **Docker Engine** | 20.10+ | 24.0+ | [Docker Desktop](https://www.docker.com/products/docker-desktop/) or Docker Engine |
-| **Docker Compose** | 2.0+ (v2) | 2.20+ | Included with Docker Desktop |
-| **RAM** | `4 GB` | `8 GB+` | Supports running both web app and local LLM |
-| **Disk Space** | `4 GB` | `6 GB+` | Holds Docker images and cached Ollama model weights |
+| **RAM** | `4 GB` | `8 GB+` | Supports running both web container and host Ollama model |
+| **Disk Space** | `2 GB` | `4 GB+` | Holds Docker container image and host LLM weights |
 
 ---
 
 ## 4. Local Setup Guide
 
-The application is deployed using **Docker Compose**, which orchestrates two cooperative services on an isolated internal network:
+The application runs as a single pre-built Docker container that connects directly to the Ollama instance running on your host machine via `host.docker.internal`.
 
-1. **`ollama`**: Runs the official Ollama daemon (`ollama/ollama:latest`) from Docker Hub, automatically pulling and caching the configured LLM (`qwen3.5:0.8b` by default) into persistent volume storage (`playstore_ollama_models`) on startup.
-2. **`web`**: Runs the Play Store Review Analyzer application (`subhasishsaha/playstore-review-analyzer:latest`), exposing the dashboard and REST API once the Ollama service is healthy.
+### Step 1: Start Ollama on Host
 
-### Quick Start
+By default, Ollama only listens on `127.0.0.1`. To allow the Docker container to communicate with it, ensure Ollama is listening on all interfaces (`0.0.0.0`):
 
-You can run the entire platform by cloning the repository or simply downloading `docker-compose.yml`:
-
-#### Option A: Clone the Repository
-```bash
-git clone https://github.com/subhasishsaha/playstore-review-analyzer.git
-cd playstore-review-analyzer
-docker compose up -d
+**Windows PowerShell:**
+```powershell
+$env:OLLAMA_HOST="0.0.0.0:11434"
+ollama serve
 ```
 
-#### Option B: Standalone (Using only `docker-compose.yml`)
+**Linux / macOS:**
 ```bash
-# Linux / macOS:
-curl -O https://raw.githubusercontent.com/subhasishsaha/playstore-review-analyzer/main/docker-compose.yml
-
-# Windows PowerShell:
-curl.exe -O https://raw.githubusercontent.com/subhasishsaha/playstore-review-analyzer/main/docker-compose.yml
-# (or: Invoke-WebRequest -Uri https://raw.githubusercontent.com/subhasishsaha/playstore-review-analyzer/main/docker-compose.yml -OutFile docker-compose.yml)
-
-# Launch the full stack
-docker compose up -d
+OLLAMA_HOST=0.0.0.0:11434 ollama serve
 ```
 
-Follow startup and model initialization progress:
+*(Optional: Pull the default lightweight model in a separate terminal: `ollama pull qwen3.5:0.8b`)*
+
+---
+
+### Step 2: Run the Docker Container
+
+Run the pre-built image from Docker Hub:
+
 ```bash
-docker compose logs -f
+docker run -d \
+  --name playstore-analyzer \
+  -p 8000:8000 \
+  --add-host=host.docker.internal:host-gateway \
+  subhasishsaha/playstore-review-analyzer:latest
 ```
 
-### Accessing the Application
+> **Note on `--add-host`**: The `--add-host=host.docker.internal:host-gateway` flag ensures that `host.docker.internal` resolves correctly across Linux, Windows, and macOS. Inside the container, `OLLAMA_BASE_URL` is automatically pre-configured to `http://host.docker.internal:11434`.
 
-- **Dashboard**: Open [`http://localhost:8000`](http://localhost:8000) in your web browser.
+---
+
+### Step 3: Access the Application
+
+- **Web Dashboard**: Open [`http://localhost:8000`](http://localhost:8000) in your browser.
 - **Interactive API Documentation**: Open [`http://localhost:8000/docs`](http://localhost:8000/docs) for Swagger/OpenAPI docs.
-- **Ollama API**: Accessible directly on [`http://localhost:11434`](http://localhost:11434).
 
-### Managing the Stack
+---
+
+### Managing the Container
 
 ```bash
-# View service status and healthchecks
-docker compose ps
-
 # View live application logs
-docker compose logs -f web
+docker logs -f playstore-analyzer
 
-# Stop all services (preserves downloaded LLM weights in volume)
-docker compose down
+# Stop the container
+docker stop playstore-analyzer
 
-# Stop all services and delete persistent model volume (clean reset)
-docker compose down -v
+# Restart the container
+docker start playstore-analyzer
+
+# Remove the container
+docker rm -f playstore-analyzer
 ```
 
-### Configuration & Environment Variables
+---
 
-You can customize runtime behavior by creating a `.env` file in the project root:
+### Optional: Configuration & Environment Variables
+
+You can customize port, model, or scraper parameters by passing `-e` flags to `docker run`:
 
 ```bash
-# Copy example configuration template
-cp .env.example .env
+docker run -d \
+  --name playstore-analyzer \
+  -p 8000:8000 \
+  --add-host=host.docker.internal:host-gateway \
+  -e OLLAMA_MODEL="llama3.2" \
+  -e DEFAULT_REVIEW_COUNT=150 \
+  subhasishsaha/playstore-review-analyzer:latest
 ```
 
 | Variable | Default Value | Description |
 | :--- | :--- | :--- |
-| `PORT` | `8000` | Host port mapped to the web dashboard and API |
-| `OLLAMA_MODEL` | `qwen3.5:0.8b` | Ollama LLM pulled and used for action items |
-| `OLLAMA_BASE_URL` | `http://ollama:11434` | Internal URL for Ollama daemon communication |
+| `PORT` | `8000` | Port for the FastAPI server inside the container |
+| `OLLAMA_BASE_URL` | `http://host.docker.internal:11434` | Address to connect to your host machine's Ollama instance |
+| `OLLAMA_MODEL` | `qwen3.5:0.8b` | Ollama LLM to use for synthesizing developer action items |
 | `DEFAULT_REVIEW_COUNT` | `100` | Default review count fetched per query (10–500) |
 | `DEFAULT_LANG` | `en` | Default review language filter |
 | `DEFAULT_COUNTRY` | `us` | Default Google Play Store country store code |
-| `APP_IMAGE` | `subhasishsaha/playstore-review-analyzer:latest` | Pre-built application image pulled from Docker Hub |
-
-Production images are automatically built from the `Dockerfile` via GitHub Actions and published to Docker Hub (`subhasishsaha/playstore-review-analyzer:latest`). Users do not need to build anything locally.
 
 *(Developers modifying source files locally can rebuild the image at any time with `docker build -t subhasishsaha/playstore-review-analyzer:latest .`)*
 
