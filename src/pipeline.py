@@ -92,18 +92,6 @@ def analyze_reviews_data(
     if not raw_reviews:
         raise ValueError(f"No reviews fetched for App ID '{app_id}'. Please check if the App ID exists on Google Play.")
 
-    # Persist scraped reviews to data/<app_id>/<timestamp>_<count>_<type>.csv
-    try:
-        saved_csv_path = save_reviews_to_csv(
-            app_id=clean_app_id,
-            reviews=raw_reviews,
-            sort_order=sort_order
-        )
-    except Exception as err:
-        import logging
-        logging.getLogger(__name__).warning("Failed to persist reviews to CSV: %s", err)
-        saved_csv_path = None
-
     df = pd.DataFrame(raw_reviews)
     df_processed = prepare_cleaned_reviews(df)
 
@@ -119,6 +107,11 @@ def analyze_reviews_data(
 
     df_processed["labels"] = [list(lbls) if isinstance(lbls, (list, tuple)) else [lbls] for lbls in predicted_labels]
     df_processed["sentiment"] = predicted_sentiments
+    df_processed["tags"] = df_processed["labels"].apply(
+        lambda lbls: ", ".join(str(l).strip() for l in lbls if l and str(l).strip().lower() != "unknown")
+        if isinstance(lbls, (list, tuple))
+        else (str(lbls).strip() if pd.notna(lbls) else "")
+    )
 
     # Set df to df_processed containing all predictions and columns
     df = df_processed.reset_index(drop=True)
@@ -153,6 +146,19 @@ def analyze_reviews_data(
     # AI Suggestions via Ollama (using user-requested model or default)
     label_to_reviews = prepare_label_to_reviews(df)
     suggestions_md = generate_suggestions(label_to_reviews, model_name=target_model)
+
+    # Persist reviews (including model-generated sentiment, tags, and suggestions) to data/<app_id>/
+    try:
+        saved_csv_path = save_reviews_to_csv(
+            app_id=clean_app_id,
+            reviews=df,
+            sort_order=sort_order,
+            suggestions=suggestions_md
+        )
+    except Exception as err:
+        import logging
+        logging.getLogger(__name__).warning("Failed to persist reviews to CSV: %s", err)
+        saved_csv_path = None
 
     # Format records for JSON via vectorized DataFrame methods
     cols = ["reviewId", "userName", "content", "score", "at", "appVersion", "sentiment", "labels"]
