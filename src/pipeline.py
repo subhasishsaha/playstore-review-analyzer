@@ -23,7 +23,7 @@ from src.scraper import scrape_reviews
 from src.preprocessing import prepare_cleaned_reviews
 from src.models import load_resources
 from src.suggestions import prepare_label_to_reviews, generate_suggestions
-from src.storage import save_reviews_to_csv
+from src.storage import save_reviews_to_json
 
 # Zero-dependency in-memory LRU/TTL cache for scraping and model classification
 _ANALYSIS_CACHE: Dict[Tuple[str, str, int], Tuple[float, Dict[str, Any], pd.DataFrame]] = {}
@@ -149,7 +149,7 @@ def analyze_reviews_data(
 
     # Persist reviews (including model-generated sentiment, tags, and suggestions) to data/<app_id>/
     try:
-        saved_csv_path = save_reviews_to_csv(
+        saved_file_path = save_reviews_to_json(
             app_id=clean_app_id,
             reviews=df,
             sort_order=sort_order,
@@ -157,8 +157,8 @@ def analyze_reviews_data(
         )
     except Exception as err:
         import logging
-        logging.getLogger(__name__).warning("Failed to persist reviews to CSV: %s", err)
-        saved_csv_path = None
+        logging.getLogger(__name__).warning("Failed to persist reviews to JSON: %s", err)
+        saved_file_path = None
 
     # Format records for JSON via vectorized DataFrame methods
     cols = ["reviewId", "userName", "content", "score", "at", "appVersion", "sentiment", "labels"]
@@ -177,7 +177,9 @@ def analyze_reviews_data(
         "status": "success",
         "app_id": app_id,
         "model_used": target_model,
-        "saved_csv": str(saved_csv_path) if saved_csv_path else None,
+        "saved_file": str(saved_file_path) if saved_file_path else None,
+        "saved_json": str(saved_file_path) if saved_file_path else None,
+        "saved_csv": str(saved_file_path) if saved_file_path else None,
         "total": total,
         "summary": {
             "total": total,
