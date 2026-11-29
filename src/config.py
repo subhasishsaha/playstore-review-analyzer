@@ -41,7 +41,7 @@ HF_TFIDF_FILE = "ensemble_models/tfidf.pkl"
 HF_SENTIMENT_WEIGHTS_FILE = "sentiment_model/best_model_state.bin"
 
 # RoBERTa Configuration
-BASE_ROBERTA_MODEL = "roberta-base"
+BASE_ROBERTA_MODEL = os.getenv("ROBERTA_MODEL_PATH", "").strip() or "roberta-base"
 SENTIMENT_BATCH_SIZE = 32
 MAX_SEQUENCE_LENGTH = 256
 

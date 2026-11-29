@@ -3,6 +3,7 @@ Text preprocessing and language filtering utilities.
 """
 import re
 import numpy as np
+import pandas as pd
 
 # Pre-compile regular expressions once at module level to eliminate per-call regex parsing overhead
 _CLEAN_REGEX = re.compile(r"http\S+|www\S+|<.*?>|\n|\w*\d\w*")
@@ -76,6 +77,9 @@ def prepare_cleaned_reviews(df):
     Applies text preprocessing and English filtering to a reviews DataFrame.
     Returns a filtered DataFrame with non-empty 'content_processed' column.
     """
+    if df is None or not isinstance(df, pd.DataFrame) or df.empty or "content" not in df.columns:
+        return pd.DataFrame()
+
     df_processed = df.copy()
     df_processed["content_processed"] = df_processed["content"].apply(preprocess)
     df_processed.dropna(subset=["content_processed"], inplace=True)

@@ -54,21 +54,26 @@ def _sanitize_for_json(obj: Any) -> Any:
     """
     if obj is None:
         return None
-    if isinstance(obj, (bool, str)):
-        return obj
+    if isinstance(obj, (bool, np.bool_)):
+        return bool(obj)
+    if isinstance(obj, (list, tuple, np.ndarray, pd.Series, set)):
+        return [_sanitize_for_json(x) for x in obj]
+    if isinstance(obj, dict):
+        return {str(k): _sanitize_for_json(v) for k, v in obj.items()}
     if isinstance(obj, (int, np.integer)):
         return int(obj)
     if isinstance(obj, (float, np.floating)):
         return None if np.isnan(obj) else float(obj)
-    if isinstance(obj, (datetime.datetime, datetime.date, pd.Timestamp)):
-        return obj.isoformat()
-    if isinstance(obj, (list, tuple, np.ndarray)):
-        return [_sanitize_for_json(x) for x in obj]
-    if isinstance(obj, dict):
-        return {str(k): _sanitize_for_json(v) for k, v in obj.items()}
-    if pd.isna(obj):
-        return None
-    return str(obj)
+    if isinstance(obj, (datetime.datetime, datetime.date, pd.Timestamp, np.datetime64)):
+        return obj.isoformat() if hasattr(obj, "isoformat") else str(obj)
+    if isinstance(obj, str):
+        return obj
+    try:
+        if pd.isna(obj):
+            return None
+    except (ValueError, TypeError):
+        pass
+    return obj
 
 
 def save_reviews_to_json(
@@ -111,9 +116,18 @@ def save_reviews_to_json(
     if df.empty:
         return None
 
-    target_base = Path(base_dir) if base_dir else DATA_DIR
+    target_base = (Path(base_dir) if base_dir else DATA_DIR).resolve()
     safe_app = sanitize_app_id(app_id)
     app_dir = target_base / safe_app
+
+    # Ensure app directory stays strictly inside target base directory (defense-in-depth)
+    try:
+        if not app_dir.resolve().is_relative_to(target_base):
+            raise ValueError(f"Directory traversal detected for app_id '{app_id}'")
+    except AttributeError:
+        # Fallback for older python Path compatibility
+        app_dir.resolve().relative_to(target_base)
+
     app_dir.mkdir(parents=True, exist_ok=True)
 
     # Ensure 'tags' string is populated from 'labels' if present

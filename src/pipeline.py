@@ -23,36 +23,12 @@ from src.scraper import scrape_reviews
 from src.preprocessing import prepare_cleaned_reviews
 from src.models import load_resources
 from src.suggestions import prepare_label_to_reviews, generate_suggestions
-from src.storage import save_reviews_to_json
+from src.storage import save_reviews_to_json, _sanitize_for_json
 
 # Zero-dependency in-memory LRU/TTL cache for scraping and model classification
 _ANALYSIS_CACHE: Dict[Tuple[str, str, int], Tuple[float, Dict[str, Any], pd.DataFrame]] = {}
 _CACHE_TTL_SECONDS = 300  # 5 minutes
 _MAX_CACHE_ENTRIES = 20
-
-
-def _sanitize_for_json(obj):
-    """
-    Recursively converts pandas/numpy/datetime types into standard JSON-compatible Python types.
-    """
-    if isinstance(obj, (tuple, set, list, np.ndarray, pd.Series)):
-        return [_sanitize_for_json(item) for item in obj]
-    elif isinstance(obj, dict):
-        return {str(k): _sanitize_for_json(v) for k, v in obj.items()}
-    elif isinstance(obj, (pd.Timestamp, np.datetime64, datetime.date, datetime.datetime)):
-        return obj.isoformat() if hasattr(obj, "isoformat") else str(obj)
-    elif isinstance(obj, (bool, np.bool_)):
-        return bool(obj)
-    elif isinstance(obj, (np.integer, int)):
-        return int(obj)
-    elif isinstance(obj, (np.floating, float)):
-        return None if np.isnan(obj) else float(obj)
-    try:
-        if pd.isna(obj):
-            return None
-    except (ValueError, TypeError):
-        return obj
-    return obj
 
 
 def analyze_reviews_data(

@@ -229,6 +229,8 @@ docker run -d \
 | `DEFAULT_REVIEW_COUNT` | `100` | Default review count fetched per query (10–500) |
 | `DEFAULT_LANG` | `en` | Default review language filter |
 | `DEFAULT_COUNTRY` | `us` | Default Google Play Store country store code |
+| `DATA_DIR` | `/app/data` | Directory for persisting structured JSON review logs |
+| `ROBERTA_MODEL_PATH` | `roberta-base` | Custom path or identifier for RoBERTa sentiment classifier |
 
 *(Developers modifying source files locally can rebuild the image at any time with `docker build -t subhasishsaha/playstore-review-analyzer:latest .`)*
 

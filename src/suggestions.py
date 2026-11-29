@@ -33,6 +33,8 @@ from src.config import (
     MAX_REVIEWS_PER_LABEL_ANALYSIS,
 )
 
+logger = logging.getLogger(__name__)
+
 
 def prepare_label_to_reviews(df, max_reviews_per_label: int = MAX_REVIEWS_PER_LABEL_ANALYSIS) -> Dict[str, List[str]]:
     """
@@ -43,8 +45,10 @@ def prepare_label_to_reviews(df, max_reviews_per_label: int = MAX_REVIEWS_PER_LA
         return {}
 
     negative_rows = df[df["sentiment"] == "Negative"]
-    for _, row in negative_rows.iterrows():
-        raw_labels = row.get("labels")
+    if "labels" not in negative_rows.columns or "content" not in negative_rows.columns:
+        return {}
+
+    for raw_labels, content in zip(negative_rows["labels"], negative_rows["content"]):
         if raw_labels is None:
             continue
 
@@ -64,7 +68,6 @@ def prepare_label_to_reviews(df, max_reviews_per_label: int = MAX_REVIEWS_PER_LA
                 continue
             labels = [raw_labels]
 
-        content = row.get("content")
         if not isinstance(content, str) or not content.strip():
             continue
 
@@ -156,12 +159,12 @@ def ensure_model_available(model_name: str, base_url: str = OLLAMA_BASE_URL) -> 
 
         # Model not found locally -> pull automatically
         client = _build_ollama_client(base_url=clean_url, timeout=600.0, connect_timeout=5.0)
-        print(f"[INFO] Model '{target}' not found locally in Ollama. Automatically pulling...")
+        logger.info("Model '%s' not found locally in Ollama. Automatically pulling...", target)
         client.pull(model=target)
-        print(f"[OK] Successfully pulled '{target}'.")
+        logger.info("Successfully pulled '%s'.", target)
         return True
     except Exception as e:
-        print(f"[WARNING] Could not pull model '{target}': {e}")
+        logger.warning("Could not pull model '%s': %s", target, e)
         return False
 
 

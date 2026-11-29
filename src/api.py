@@ -38,7 +38,8 @@ async def lifespan(app: FastAPI):
         from src.models import load_resources
         load_resources()
     except Exception as e:
-        print(f"[WARMUP NOTICE] Model pre-warming at server startup skipped/deferred: {e}")
+        import logging
+        logging.getLogger(__name__).warning("Model pre-warming at server startup skipped/deferred: %s", e)
     yield
 
 
@@ -46,7 +47,7 @@ class AnalyzeRequest(BaseModel):
     app_id: str = Field(..., description="Google Play Store App Package Name, e.g., com.spotify.music")
     sort_order: Optional[str] = Field("Most Relevant", description="'Most Relevant' or 'Newest'")
     count: Optional[int] = Field(DEFAULT_REVIEW_COUNT, ge=10, le=500, description="Number of reviews to fetch (10-500)")
-    ollama_model: Optional[str] = Field(None, description="Ollama model to use for suggestions (e.g. qwen3.5:0.8b, qwen2.5:0.5b)")
+    ollama_model: Optional[str] = Field(None, max_length=100, description="Ollama model to use for suggestions (e.g. qwen3.5:0.8b, qwen2.5:0.5b)")
 
 
 app = FastAPI(
