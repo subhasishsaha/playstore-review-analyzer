@@ -124,12 +124,13 @@ OLLAMA_HOST=0.0.0.0:11434 ollama serve
 
 ### Step 2: Run the Docker Container
 
-Run the pre-built image from Docker Hub:
+Run the pre-built image from Docker Hub with a persistent named volume to store scraped reviews:
 
 ```bash
 docker run -d \
   --name playstore-analyzer \
   -p 8000:8000 \
+  -v playstore_reviews_data:/app/data \
   --add-host=host.docker.internal:host-gateway \
   subhasishsaha/playstore-review-analyzer:latest
 ```
@@ -138,7 +139,26 @@ docker run -d \
 
 ---
 
-### Step 3: Access the Application
+### Step 3: Review Persistence & Storage
+
+Every searched app automatically persists its scraped user reviews to CSV files in the `data/` directory:
+
+```text
+data/
+└── <app_id>/
+    └── <timestamp>_<reviewcount>_<reviewtype>.csv
+```
+
+- **Example**: `data/com.whatsapp/20261129_224500_100_most_relevant.csv`
+- **Naming Convention**: `{timestamp}_{reviewcount}_{reviewtype}.csv` where `reviewtype` is `most_relevant` or `newest`.
+- **Persistent Volume**: Using `-v playstore_reviews_data:/app/data` ensures reviews persist across container restarts, removals, and upgrades.
+- **Host Folder Mount (Alternative)**: To store CSV files directly on your local host drive:
+  - **Linux / macOS**: `-v $(pwd)/data:/app/data`
+  - **Windows PowerShell**: `-v ${PWD}\data:/app/data`
+
+---
+
+### Step 4: Access the Application
 
 - **Web Dashboard**: Open [`http://localhost:8000`](http://localhost:8000) in your browser.
 - **Interactive API Documentation**: Open [`http://localhost:8000/docs`](http://localhost:8000/docs) for Swagger/OpenAPI docs.

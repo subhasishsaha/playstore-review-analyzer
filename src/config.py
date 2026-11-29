@@ -56,3 +56,7 @@ DEFAULT_COUNTRY = os.getenv("DEFAULT_COUNTRY", "us").strip() or "us"
 
 # UI Display
 DISPLAY_COLUMNS = ['userName', 'content', 'at', 'appVersion', 'sentiment', 'labels']
+
+# Review Storage Configuration
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = Path(os.getenv("DATA_DIR", "").strip() or (PROJECT_ROOT / "data"))

@@ -25,6 +25,9 @@ COPY frontend/ ./frontend/
 COPY docs/ ./docs/
 COPY Models/ ./Models/
 
+# Create data directory with proper ownership for persistence volume
+RUN mkdir -p /app/data
+
 # Create and switch to non-root user for security
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
 USER appuser

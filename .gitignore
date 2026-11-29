@@ -23,6 +23,9 @@ htmlcov/
 Models/*
 !Models/.gitkeep
 
+# Scraped Review Data (Volume Storage)
+data/
+
 # Operational & Local Utility Scripts
 scripts/score.py
 scripts/update_local_model.py

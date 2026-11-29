@@ -21,10 +21,13 @@ class TestConfig(unittest.TestCase):
         self.assertIn("Newest", SORT_OPTIONS)
 
     def test_default_values(self):
+        from src.config import DATA_DIR
         self.assertEqual(DEFAULT_REVIEW_COUNT, 100)
         self.assertEqual(DEFAULT_LANG, "en")
         self.assertEqual(DEFAULT_COUNTRY, "us")
         self.assertEqual(HF_MODEL_REPO_ID, "ssaha007/playstore-models")
+        self.assertTrue(bool(DATA_DIR))
+        self.assertTrue(str(DATA_DIR).endswith("data"))
 
     def test_model_files_defined(self):
         self.assertTrue(HF_MLB_FILE.endswith(".pkl"))

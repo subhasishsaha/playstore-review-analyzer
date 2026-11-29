@@ -23,6 +23,7 @@ from src.scraper import scrape_reviews
 from src.preprocessing import prepare_cleaned_reviews
 from src.models import load_resources
 from src.suggestions import prepare_label_to_reviews, generate_suggestions
+from src.storage import save_reviews_to_csv
 
 # Zero-dependency in-memory LRU/TTL cache for scraping and model classification
 _ANALYSIS_CACHE: Dict[Tuple[str, str, int], Tuple[float, Dict[str, Any], pd.DataFrame]] = {}
@@ -91,6 +92,18 @@ def analyze_reviews_data(
     if not raw_reviews:
         raise ValueError(f"No reviews fetched for App ID '{app_id}'. Please check if the App ID exists on Google Play.")
 
+    # Persist scraped reviews to data/<app_id>/<timestamp>_<count>_<type>.csv
+    try:
+        saved_csv_path = save_reviews_to_csv(
+            app_id=clean_app_id,
+            reviews=raw_reviews,
+            sort_order=sort_order
+        )
+    except Exception as err:
+        import logging
+        logging.getLogger(__name__).warning("Failed to persist reviews to CSV: %s", err)
+        saved_csv_path = None
+
     df = pd.DataFrame(raw_reviews)
     df_processed = prepare_cleaned_reviews(df)
 
@@ -158,6 +171,7 @@ def analyze_reviews_data(
         "status": "success",
         "app_id": app_id,
         "model_used": target_model,
+        "saved_csv": str(saved_csv_path) if saved_csv_path else None,
         "total": total,
         "summary": {
             "total": total,
