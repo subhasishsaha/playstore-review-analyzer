@@ -154,8 +154,6 @@ def analyze_reviews_data(
         "app_id": app_id,
         "model_used": target_model,
         "saved_file": str(saved_file_path) if saved_file_path else None,
-        "saved_json": str(saved_file_path) if saved_file_path else None,
-        "saved_csv": str(saved_file_path) if saved_file_path else None,
         "total": total,
         "summary": {
             "total": total,

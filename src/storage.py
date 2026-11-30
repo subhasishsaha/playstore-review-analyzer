@@ -139,12 +139,19 @@ def save_reviews_to_json(
         )
 
     # Preferred column ordering for maximum clarity
+    # When 'tags' is present, exclude 'labels' to avoid duplicating aspect categorization
     preferred_order = [
         "reviewId", "userName", "content", "score", "at",
-        "appVersion", "sentiment", "tags", "labels"
+        "appVersion", "sentiment", "tags"
     ]
+    if "tags" not in df.columns and "labels" in df.columns:
+        preferred_order.append("labels")
+
     ordered_cols = [c for c in preferred_order if c in df.columns]
-    remaining_cols = [c for c in df.columns if c not in ordered_cols and c != "content_processed"]
+    remaining_cols = [
+        c for c in df.columns
+        if c not in ordered_cols and c not in ("content_processed", "labels")
+    ]
     export_df = df[ordered_cols + remaining_cols]
 
     # Sanitize each record for clean JSON output
@@ -173,8 +180,7 @@ def save_reviews_to_json(
         "review_count": len(sanitized_reviews),
         "sort_order": review_type,
         "reviews": sanitized_reviews,
-        "ai-suggestions": suggestions_content,
-        "ai_suggestions": suggestions_content
+        "ai-suggestions": suggestions_content
     }
 
     try:

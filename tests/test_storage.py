@@ -110,7 +110,8 @@ class TestStorage(unittest.TestCase):
         self.assertIn("reviews", data)
         self.assertIn("ai-suggestions", data)
         self.assertEqual(data["ai-suggestions"], suggestions_text.strip())
-        self.assertEqual(data["ai_suggestions"], suggestions_text.strip())
+        # Verify no duplicate/redundant snake_case key exists
+        self.assertNotIn("ai_suggestions", data)
 
         # Check reviews array contents
         reviews_list = data["reviews"]
@@ -118,9 +119,13 @@ class TestStorage(unittest.TestCase):
         self.assertEqual(reviews_list[0]["userName"], "Alice")
         self.assertEqual(reviews_list[0]["sentiment"], "Positive")
         self.assertEqual(reviews_list[0]["tags"], "Features")
+        # Verify no duplicate 'labels' key when 'tags' is already populated
+        self.assertNotIn("labels", reviews_list[0])
+
         self.assertEqual(reviews_list[1]["userName"], "Bob")
         self.assertEqual(reviews_list[1]["sentiment"], "Negative")
         self.assertEqual(reviews_list[1]["tags"], "Bugs, Login Problems")
+        self.assertNotIn("labels", reviews_list[1])
 
     def test_save_reviews_to_json_dataframe_input(self):
         df_input = pd.DataFrame([
@@ -148,7 +153,9 @@ class TestStorage(unittest.TestCase):
         self.assertEqual(len(payload["reviews"]), 1)
         self.assertEqual(payload["reviews"][0]["sentiment"], "Negative")
         self.assertEqual(payload["reviews"][0]["tags"], "Performance")
+        self.assertNotIn("labels", payload["reviews"][0])
         self.assertEqual(payload["ai-suggestions"], "Optimize background audio thread.")
+        self.assertNotIn("ai_suggestions", payload)
 
     def test_backward_compatibility_save_reviews_to_csv(self):
         df_input = pd.DataFrame([{"userName": "Dave", "content": "Smooth UI."}])
