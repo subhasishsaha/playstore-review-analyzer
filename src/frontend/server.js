@@ -44,7 +44,7 @@ const server = http.createServer((req, res) => {
       res.writeHead(502, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         error: 'Bad Gateway',
-        message: `Could not connect to Python backend on port ${PYTHON_BACKEND_PORT}. Make sure 'python src/app.py' is running.`,
+        message: `Could not connect to Python backend on port ${PYTHON_BACKEND_PORT}. Make sure 'python -m src.components.app' is running.`,
         details: err.message,
       }));
     });

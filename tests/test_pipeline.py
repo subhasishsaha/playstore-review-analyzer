@@ -4,7 +4,7 @@ Unit tests for pipeline orchestration utilities and data sanitization.
 import unittest
 import numpy as np
 import pandas as pd
-from src.pipeline import _sanitize_for_json, analyze_reviews_data
+from src.components.pipeline import _sanitize_for_json, analyze_reviews_data
 
 
 class TestPipeline(unittest.TestCase):

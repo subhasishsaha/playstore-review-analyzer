@@ -52,16 +52,7 @@ playstore-review-analyzer/
 │   │   ├── server.js             # Optional standalone Node.js proxy server (port 3000)
 │   │   ├── favicon.svg           # Application icon
 │   │   └── package.json          # Frontend npm scripts
-│   ├── __init__.py               # Package initializer & public API exports
-│   ├── api.py                    # Re-export entrypoint for src.components.api
-│   ├── app.py                    # Re-export entrypoint for src.components.app
-│   ├── config.py                 # Re-export entrypoint for src.components.config
-│   ├── models.py                 # Re-export entrypoint for src.components.models
-│   ├── pipeline.py               # Re-export entrypoint for src.components.pipeline
-│   ├── preprocessing.py          # Re-export entrypoint for src.components.preprocessing
-│   ├── scraper.py                # Re-export entrypoint for src.components.scraper
-│   ├── storage.py                # Re-export entrypoint for src.components.storage
-│   └── suggestions.py            # Re-export entrypoint for src.components.suggestions
+│   └── __init__.py               # Package initializer & public API exports
 ├── models/                       # Model artifacts directory (weights gitignored via .gitkeep)
 │   ├── ensemble_models/          # Ensemble classifier, MultiLabelBinarizer, TF-IDF
 │   └── sentiment_model/          # Fine-tuned RoBERTa PyTorch weights

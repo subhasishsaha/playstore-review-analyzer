@@ -3,7 +3,7 @@ Unit tests for text preprocessing and English language filtering.
 """
 import unittest
 import pandas as pd
-from src.preprocessing import (
+from src.components.preprocessing import (
     preprocess,
     filter_english_sentences,
     prepare_cleaned_reviews,

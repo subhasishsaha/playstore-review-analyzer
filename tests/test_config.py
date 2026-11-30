@@ -2,7 +2,7 @@
 Unit tests for configuration constants and path settings.
 """
 import unittest
-from src.config import (
+from src.components.config import (
     SORT_OPTIONS,
     DEFAULT_REVIEW_COUNT,
     DEFAULT_LANG,
@@ -21,7 +21,7 @@ class TestConfig(unittest.TestCase):
         self.assertIn("Newest", SORT_OPTIONS)
 
     def test_default_values(self):
-        from src.config import DATA_DIR
+        from src.components.config import DATA_DIR
         self.assertEqual(DEFAULT_REVIEW_COUNT, 100)
         self.assertEqual(DEFAULT_LANG, "en")
         self.assertEqual(DEFAULT_COUNTRY, "us")
@@ -36,7 +36,7 @@ class TestConfig(unittest.TestCase):
         self.assertTrue(HF_SENTIMENT_WEIGHTS_FILE.endswith(".bin"))
 
     def test_ollama_config_defaults(self):
-        from src.config import OLLAMA_BASE_URL, DEFAULT_OLLAMA_MODEL
+        from src.components.config import OLLAMA_BASE_URL, DEFAULT_OLLAMA_MODEL
         self.assertTrue(bool(OLLAMA_BASE_URL))
         self.assertTrue(bool(DEFAULT_OLLAMA_MODEL))
         self.assertTrue(OLLAMA_BASE_URL.startswith("http"))

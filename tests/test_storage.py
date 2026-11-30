@@ -9,7 +9,7 @@ import datetime
 from pathlib import Path
 import pandas as pd
 
-from src.storage import (
+from src.components.storage import (
     sanitize_app_id,
     format_review_filename,
     save_reviews_to_json,

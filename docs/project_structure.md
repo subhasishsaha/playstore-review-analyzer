@@ -57,16 +57,7 @@ Directory Hierarchy
 │   │   ├── package.json                  # Node.js project manifest & scripts (`npm start`, `npm run dev`)
 │   │   ├── favicon.svg                   # SVG application icon
 │   │   └── server.js                     # Zero-dependency Node.js server (serves UI & proxies `/api/*`)
-│   ├── __init__.py                       # Package initialization & public API exports
-│   ├── api.py                            # Re-export entrypoint for src.components.api
-│   ├── app.py                            # Re-export entrypoint for src.components.app
-│   ├── config.py                         # Re-export entrypoint for src.components.config
-│   ├── models.py                         # Re-export entrypoint for src.components.models
-│   ├── pipeline.py                       # Re-export entrypoint for src.components.pipeline
-│   ├── preprocessing.py                  # Re-export entrypoint for src.components.preprocessing
-│   ├── scraper.py                        # Re-export entrypoint for src.components.scraper
-│   ├── storage.py                        # Re-export entrypoint for src.components.storage
-│   └── suggestions.py                    # Re-export entrypoint for src.components.suggestions
+│   └── __init__.py                       # Package initialization & public API exports
 │
 ├── tests/                                # Automated unit & integration test suite
 │   ├── __init__.py                       # Test package initializer
@@ -104,11 +95,11 @@ Component Breakdown & Roles
      * `src/frontend/server.js`: Zero-dependency Node.js HTTP server running on port 3000 with automatic proxying of `/api/*` requests to port 8000.
      * `src/frontend/package.json`: Run via `npm start` or `npm run dev`.
 
-2. Backend REST API & Modular Core (src/components/ & src/)
+2. Backend REST API & Modular Core (src/components/)
    - Framework: FastAPI + Uvicorn.
    - Modular Architecture:
-     * `src/components/`: Core deep components implementing business logic, scraping, model loading, pipeline orchestration, storage, and API routing.
-     * `src/`: Clean re-export entrypoints ensuring backward-compatible imports (`src.api`, `src.pipeline`, etc.).
+     * `src/components/`: Core components implementing business logic, scraping, model loading, pipeline orchestration, storage, and API routing.
+     * `src/`: Package root with `src/components/`, `src/frontend/`, and `src/dataset/`.
    - Endpoints:
      * `POST /api/analyze`: Accepts `{ app_id, sort_order, count, ollama_model }` and returns complete structured analysis JSON.
      * `GET /api/health`: Health status and default Ollama model metadata.
