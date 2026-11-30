@@ -1,12 +1,9 @@
 # Project Structure: Play Store Review Analyzer
 
-================================================================================
-Directory Hierarchy
-================================================================================
+## Directory Hierarchy
+
+```text
 .
-├── docs/                                 # Project documentation & architectural references
-│   └── project_structure.md              # Detailed component breakdown & design specification
-│
 ├── models/                               # Local ML models cache & artifacts (tracked via .gitkeep)
 │   ├── ensemble_models/                  # Multi-label classification models & transformers
 │   │   ├── ensemble_model.pkl            # Trained ensemble classifier (Random Forest + XGBoost)
@@ -74,46 +71,47 @@ Directory Hierarchy
 ├── .gitignore                            # Git ignore rules for virtual environments, caches, models
 ├── CODE_OF_CONDUCT.md                    # Contributor Covenant code of conduct
 ├── CONTRIBUTING.md                       # Contribution guidelines & branching standards
+├── Dockerfile                            # Production container specification with non-root security
 ├── LICENSE                               # Project licensing information (Apache 2.0)
+├── project_structure.md                  # Detailed component breakdown & design specification
 ├── README.md                             # Project documentation & quickstart guide
 ├── requirements.txt                      # Project Python dependencies (FastAPI, PyTorch, Ollama, etc.)
 └── SECURITY.md                           # Security policy and vulnerability disclosure protocol
+```
 
-================================================================================
-Component Breakdown & Roles
-================================================================================
+## Component Breakdown & Roles
 
-1. Single-Page Frontend Dashboard (src/frontend/)
-   - Technology Stack: HTML5, CSS3, modern JavaScript (ES6+), Chart.js, Marked.js.
-   - Core Features:
-     * Query Controls: Package App ID input with quick-select chips, sorting order, and review count slider.
-     * KPI Metrics: Live metric cards displaying Total Reviews, Positive/Negative % rates, and dominant aspect.
-     * Interactive Data View: Responsive table with sentiment pill badges, category tags, search, and pagination.
-     * AI Developer Action Items: Categorized suggestion cards synthesized by local Qwen 0.8B with one-click copy.
-     * Dynamic Visualizations: Chart.js powered horizontal aspect distribution, sentiment donut, and stacked category breakdown.
-   - Node.js Support:
-     * `src/frontend/server.js`: Zero-dependency Node.js HTTP server running on port 3000 with automatic proxying of `/api/*` requests to port 8000.
-     * `src/frontend/package.json`: Run via `npm start` or `npm run dev`.
+### 1. Single-Page Frontend Dashboard (`src/frontend/`)
+- **Technology Stack**: HTML5, CSS3, modern JavaScript (ES6+), Chart.js, Marked.js.
+- **Core Features**:
+  * **Query Controls**: Package App ID input with quick-select chips, sorting order, and review count slider.
+  * **KPI Metrics**: Live metric cards displaying Total Reviews, Positive/Negative % rates, and dominant aspect.
+  * **Interactive Data View**: Responsive table with sentiment pill badges, category tags, search, and pagination.
+  * **AI Developer Action Items**: Categorized suggestion cards synthesized by local Qwen 0.8B with one-click copy.
+  * **Dynamic Visualizations**: Chart.js powered horizontal aspect distribution, sentiment donut, and stacked category breakdown.
+- **Node.js Support**:
+  * `src/frontend/server.js`: Zero-dependency Node.js HTTP server running on port 3000 with automatic proxying of `/api/*` requests to port 8000.
+  * `src/frontend/package.json`: Run via `npm start` or `npm run dev`.
 
-2. Backend REST API & Modular Core (src/components/)
-   - Framework: FastAPI + Uvicorn.
-   - Modular Architecture:
-     * `src/components/`: Core components implementing business logic, scraping, model loading, pipeline orchestration, storage, and API routing.
-     * `src/`: Package root with `src/components/`, `src/frontend/`, and `src/dataset/`.
-   - Endpoints:
-     * `POST /api/analyze`: Accepts `{ app_id, sort_order, count, ollama_model }` and returns complete structured analysis JSON.
-     * `GET /api/health`: Health status and default Ollama model metadata.
-     * `GET /api/models`: Returns list of locally installed Ollama models and default model.
-     * `GET /`: Serves the static JS/HTML/CSS frontend.
-     * `GET /docs`: Interactive OpenAPI / Swagger UI.
+### 2. Backend REST API & Modular Core (`src/components/`)
+- **Framework**: FastAPI + Uvicorn.
+- **Modular Architecture**:
+  * `src/components/`: Core components implementing business logic, scraping, model loading, pipeline orchestration, storage, and API routing.
+  * `src/`: Package root with `src/components/`, `src/frontend/`, and `src/dataset/`.
+- **Endpoints**:
+  * `POST /api/analyze`: Accepts `{ app_id, sort_order, count, ollama_model }` and returns complete structured analysis JSON.
+  * `GET /api/health`: Health status and default Ollama model metadata.
+  * `GET /api/models`: Returns list of locally installed Ollama models and default model.
+  * `GET /`: Serves the static JS/HTML/CSS frontend.
+  * `GET /docs`: Interactive OpenAPI / Swagger UI.
 
-3. Machine Learning & Inference Pipeline (src/components/)
-   - Scraper (`src/components/scraper.py`): Fetches live Play Store reviews via `google_play_scraper`.
-   - Preprocessing (`src/components/preprocessing.py`): Emoji, URL, regex cleaning, and sentence-level language detection.
-   - Models (`src/components/models.py`): RoBERTa PyTorch sentiment classification and TF-IDF + Ensemble multi-label categorization.
-   - Local LLM Suggestions (`src/components/suggestions.py`): Dynamic Ollama model selection, on-demand automatic model pulling (`client.pull()`), and recommendation generation.
-   - Storage (`src/components/storage.py`): Atomic JSON persistence, path sanitization, and structured serialization.
+### 3. Machine Learning & Inference Pipeline (`src/components/`)
+- **Scraper** (`src/components/scraper.py`): Fetches live Play Store reviews via `google_play_scraper`.
+- **Preprocessing** (`src/components/preprocessing.py`): Emoji, URL, regex cleaning, and sentence-level language detection.
+- **Models** (`src/components/models.py`): RoBERTa PyTorch sentiment classification and TF-IDF + Ensemble multi-label categorization.
+- **Local LLM Suggestions** (`src/components/suggestions.py`): Dynamic Ollama model selection, on-demand automatic model pulling (`client.pull()`), and recommendation generation.
+- **Storage** (`src/components/storage.py`): Atomic JSON persistence, path sanitization, and structured serialization.
 
-4. Test Suite (tests/)
-   - Framework: Standard library `unittest` and FastAPI `TestClient`.
-   - Coverage: 60 tests covering API endpoints, model listings, dynamic Ollama model parameter propagation, automatic model pulling verification, reasoning model fallback & think tag stripping, dict and string response format parsing, tag normalization, preprocessing edge cases, JSON data sanitization, model array length preservation and alignment, storage persistence, and suggestion generation fallback/grouping.
+### 4. Test Suite (`tests/`)
+- **Framework**: Standard library `unittest` and FastAPI `TestClient`.
+- **Coverage**: 63 tests covering API endpoints, model listings, dynamic Ollama model parameter propagation, automatic model pulling verification, reasoning model fallback & think tag stripping, dict and string response format parsing, tag normalization, preprocessing edge cases, JSON data sanitization, model array length preservation and alignment, storage persistence, and suggestion generation fallback/grouping.

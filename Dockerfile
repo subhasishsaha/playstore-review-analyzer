@@ -19,9 +19,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
-# Copy application source (includes src/components, src/frontend, src/dataset), documentation, and models
+# Copy application source (includes src/components, src/frontend, src/dataset) and models placeholder
 COPY src/ ./src/
-COPY docs/ ./docs/
 COPY models/ ./models/
 
 # Create data and models directory with proper ownership for persistence volume

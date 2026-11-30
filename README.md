@@ -58,8 +58,7 @@ playstore-review-analyzer/
 │   └── sentiment_model/          # Fine-tuned RoBERTa PyTorch weights
 ├── notebooks/                    # Research, prototyping, and training workflows
 ├── review/                       # Presentation & study deliverables
-├── docs/                         # Extended project specifications
-│   └── project_structure.md      # Detailed architectural & component documentation
+├── project_structure.md          # Detailed architectural & component documentation
 ├── scripts/                      # Operational & maintenance utilities
 │   ├── score.py                  # Azure Machine Learning scoring endpoint script
 │   ├── update_local_model.py     # Base RoBERTa model/tokenizer caching utility
@@ -84,7 +83,7 @@ playstore-review-analyzer/
 └── requirements.txt              # Production Python dependencies
 ```
 
-For a detailed file-by-file component breakdown, refer to [docs/project_structure.md](docs/project_structure.md).
+For a detailed file-by-file component breakdown, refer to [project_structure.md](project_structure.md).
 
 ---
 
