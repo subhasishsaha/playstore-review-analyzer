@@ -32,27 +32,43 @@ The repository is organized into modular backend, frontend, model, script, and c
 
 ```text
 playstore-review-analyzer/
-├── frontend/                     # Web UI dashboard
-│   ├── index.html                # Responsive glassmorphism dashboard
-│   ├── styles.css                # CSS design system & animations
-│   ├── app.js                    # Client analytics, state & Chart.js charts
-│   ├── server.js                 # Optional standalone Node.js proxy server (port 3000)
-│   ├── favicon.svg               # Application icon
-│   └── package.json              # Frontend npm scripts
-├── src/                          # Core Python backend & ML pipeline
-│   ├── api.py                    # FastAPI REST API, GZip middleware & static mounting
-│   ├── app.py                    # Server launcher script
-│   ├── config.py                 # Centralized configuration & environment resolution
-│   ├── models.py                 # RoBERTa INT8 loader, tokenizer & ensemble predictor
-│   ├── pipeline.py               # Orchestrator (Scrape -> Clean -> Classify -> Suggest)
-│   ├── preprocessing.py          # Pre-compiled regex cleaning & English filtering
-│   ├── scraper.py                # Review scraping via google-play-scraper
-│   └── suggestions.py            # Review grouping & Ollama client integration
-├── Models/                       # Model artifacts directory (weights gitignored via .gitkeep)
+├── src/                          # Main application source directory
+│   ├── components/               # Core modular backend components
+│   │   ├── api.py                # FastAPI REST API, GZip middleware & static mounting
+│   │   ├── app.py                # Server launcher script
+│   │   ├── config.py             # Centralized configuration & environment resolution
+│   │   ├── models.py             # RoBERTa INT8 loader, tokenizer & ensemble predictor
+│   │   ├── pipeline.py           # Orchestrator (Scrape -> Clean -> Classify -> Suggest)
+│   │   ├── preprocessing.py      # Pre-compiled regex cleaning & English filtering
+│   │   ├── scraper.py            # Review scraping via google-play-scraper
+│   │   ├── storage.py            # Atomic JSON persistence & structured review exports
+│   │   └── suggestions.py        # Review grouping & Ollama client integration
+│   ├── dataset/                  # Labeled review datasets
+│   │   └── gpreviews_2.csv       # Multi-aspect labeled training dataset
+│   ├── frontend/                 # Web UI single-page dashboard
+│   │   ├── index.html            # Responsive glassmorphism dashboard
+│   │   ├── styles.css            # CSS design system & animations
+│   │   ├── app.js                # Client analytics, state & Chart.js charts
+│   │   ├── server.js             # Optional standalone Node.js proxy server (port 3000)
+│   │   ├── favicon.svg           # Application icon
+│   │   └── package.json          # Frontend npm scripts
+│   ├── __init__.py               # Package initializer & public API exports
+│   ├── api.py                    # Re-export entrypoint for src.components.api
+│   ├── app.py                    # Re-export entrypoint for src.components.app
+│   ├── config.py                 # Re-export entrypoint for src.components.config
+│   ├── models.py                 # Re-export entrypoint for src.components.models
+│   ├── pipeline.py               # Re-export entrypoint for src.components.pipeline
+│   ├── preprocessing.py          # Re-export entrypoint for src.components.preprocessing
+│   ├── scraper.py                # Re-export entrypoint for src.components.scraper
+│   ├── storage.py                # Re-export entrypoint for src.components.storage
+│   └── suggestions.py            # Re-export entrypoint for src.components.suggestions
+├── models/                       # Model artifacts directory (weights gitignored via .gitkeep)
 │   ├── ensemble_models/          # Ensemble classifier, MultiLabelBinarizer, TF-IDF
 │   └── sentiment_model/          # Fine-tuned RoBERTa PyTorch weights
+├── notebooks/                    # Research, prototyping, and training workflows
+├── review/                       # Presentation & study deliverables
 ├── docs/                         # Extended project specifications
-│   └── PROJECT_STRUCTURE.md      # Detailed architectural & component documentation
+│   └── project_structure.md      # Detailed architectural & component documentation
 ├── scripts/                      # Operational & maintenance utilities
 │   ├── score.py                  # Azure Machine Learning scoring endpoint script
 │   ├── update_local_model.py     # Base RoBERTa model/tokenizer caching utility
@@ -63,6 +79,7 @@ playstore-review-analyzer/
 │   ├── test_models.py            # Resource resolution & prediction alignment tests
 │   ├── test_pipeline.py          # Data sanitization & pipeline orchestration tests
 │   ├── test_preprocessing.py     # Text cleaning & language detection tests
+│   ├── test_storage.py           # Atomic JSON persistence & path sanitization tests
 │   └── test_suggestions.py       # Review grouping & Ollama prompting tests
 ├── .github/workflows/            # CI/CD automation
 │   ├── ci.yml                    # Automated unittest matrix (Python 3.10, 3.11, 3.12)
@@ -76,7 +93,7 @@ playstore-review-analyzer/
 └── requirements.txt              # Production Python dependencies
 ```
 
-For a detailed file-by-file component breakdown, refer to [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md).
+For a detailed file-by-file component breakdown, refer to [docs/project_structure.md](docs/project_structure.md).
 
 ---
 

@@ -19,11 +19,10 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
-# Copy application source, frontend dashboard, models, and documentation
+# Copy application source (includes src/components, src/frontend, src/dataset), documentation, and models
 COPY src/ ./src/
-COPY frontend/ ./frontend/
 COPY docs/ ./docs/
-COPY Models/ ./Models/
+COPY models/ ./models/
 
 # Create data directory with proper ownership for persistence volume
 RUN mkdir -p /app/data
@@ -37,4 +36,4 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD curl -f http://localhost:8000/api/health || exit 1
 
-CMD ["uvicorn", "src.api:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "src.components.api:app", "--host", "0.0.0.0", "--port", "8000"]

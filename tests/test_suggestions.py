@@ -3,7 +3,7 @@ Unit tests for developer suggestion preparation and grouping.
 """
 import unittest
 import pandas as pd
-from src.suggestions import prepare_label_to_reviews, generate_suggestions
+from src.components.suggestions import prepare_label_to_reviews, generate_suggestions
 
 
 class TestSuggestions(unittest.TestCase):
@@ -49,7 +49,7 @@ class TestSuggestions(unittest.TestCase):
 
     def test_get_installed_models_mock(self):
         from unittest.mock import patch, MagicMock
-        from src.suggestions import get_installed_models
+        from src.components.suggestions import get_installed_models
 
         mock_item1 = MagicMock()
         mock_item1.model = "qwen3.5:0.8b"
@@ -69,9 +69,9 @@ class TestSuggestions(unittest.TestCase):
 
     def test_ensure_model_available_installed(self):
         from unittest.mock import patch, MagicMock
-        from src.suggestions import ensure_model_available
+        from src.components.suggestions import ensure_model_available
 
-        with patch("src.suggestions.get_installed_models", return_value=["qwen3.5:0.8b"]):
+        with patch("src.components.suggestions.get_installed_models", return_value=["qwen3.5:0.8b"]):
             with patch("ollama.Client") as mock_client_cls:
                 mock_client = MagicMock()
                 mock_client_cls.return_value = mock_client
@@ -81,9 +81,9 @@ class TestSuggestions(unittest.TestCase):
 
     def test_ensure_model_available_pulls_missing(self):
         from unittest.mock import patch, MagicMock
-        from src.suggestions import ensure_model_available
+        from src.components.suggestions import ensure_model_available
 
-        with patch("src.suggestions.get_installed_models", return_value=["qwen3.5:0.8b"]):
+        with patch("src.components.suggestions.get_installed_models", return_value=["qwen3.5:0.8b"]):
             with patch("ollama.Client") as mock_client_cls:
                 mock_client = MagicMock()
                 mock_client_cls.return_value = mock_client
@@ -93,7 +93,7 @@ class TestSuggestions(unittest.TestCase):
 
 
     def test_normalize_model_tag(self):
-        from src.suggestions import _normalize_model_tag
+        from src.components.suggestions import _normalize_model_tag
         self.assertEqual(_normalize_model_tag("qwen3.5:0.8b"), "qwen3.5:0.8b")
         self.assertEqual(_normalize_model_tag("QWEN3.5:0.8B"), "qwen3.5:0.8b")
         self.assertEqual(_normalize_model_tag("qwen3.5"), "qwen3.5:latest")
@@ -105,7 +105,7 @@ class TestSuggestions(unittest.TestCase):
 
     def test_get_installed_models_dict_format(self):
         from unittest.mock import patch, MagicMock
-        from src.suggestions import get_installed_models
+        from src.components.suggestions import get_installed_models
 
         mock_list_resp = {
             "models": [
@@ -124,9 +124,9 @@ class TestSuggestions(unittest.TestCase):
 
     def test_ensure_model_available_case_insensitive_and_whitespace(self):
         from unittest.mock import patch, MagicMock
-        from src.suggestions import ensure_model_available
+        from src.components.suggestions import ensure_model_available
 
-        with patch("src.suggestions.get_installed_models", return_value=["qwen3.5:0.8b"]):
+        with patch("src.components.suggestions.get_installed_models", return_value=["qwen3.5:0.8b"]):
             with patch("ollama.Client") as mock_client_cls:
                 mock_client = MagicMock()
                 mock_client_cls.return_value = mock_client
@@ -135,16 +135,16 @@ class TestSuggestions(unittest.TestCase):
                 mock_client.pull.assert_not_called()
 
     def test_ensure_model_available_empty_or_none(self):
-        from src.suggestions import ensure_model_available
+        from src.components.suggestions import ensure_model_available
         self.assertFalse(ensure_model_available(""))
         self.assertFalse(ensure_model_available(None))
         self.assertFalse(ensure_model_available("   "))
 
     def test_ensure_model_available_pull_failure(self):
         from unittest.mock import patch, MagicMock
-        from src.suggestions import ensure_model_available
+        from src.components.suggestions import ensure_model_available
 
-        with patch("src.suggestions.get_installed_models", return_value=[]):
+        with patch("src.components.suggestions.get_installed_models", return_value=[]):
             with patch("ollama.Client") as mock_client_cls:
                 mock_client = MagicMock()
                 mock_client.pull.side_effect = RuntimeError("Connection refused")
@@ -154,7 +154,7 @@ class TestSuggestions(unittest.TestCase):
 
     def test_query_ollama_success(self):
         from unittest.mock import patch, MagicMock
-        from src.suggestions import query_ollama
+        from src.components.suggestions import query_ollama
 
         mock_msg = MagicMock()
         mock_msg.content = "1. Optimize database queries.\n2. Add caching layer."
@@ -162,7 +162,7 @@ class TestSuggestions(unittest.TestCase):
         mock_resp = MagicMock()
         mock_resp.message = mock_msg
 
-        with patch("src.suggestions.ensure_model_available", return_value=True):
+        with patch("src.components.suggestions.ensure_model_available", return_value=True):
             with patch("ollama.Client") as mock_client_cls:
                 mock_client = MagicMock()
                 mock_client.chat.return_value = mock_resp
@@ -174,7 +174,7 @@ class TestSuggestions(unittest.TestCase):
 
     def test_query_ollama_reasoning_fallback(self):
         from unittest.mock import patch, MagicMock
-        from src.suggestions import query_ollama
+        from src.components.suggestions import query_ollama
 
         # Model exhausted tokens in thinking attribute with empty content
         mock_msg = MagicMock()
@@ -183,7 +183,7 @@ class TestSuggestions(unittest.TestCase):
         mock_resp = MagicMock()
         mock_resp.message = mock_msg
 
-        with patch("src.suggestions.ensure_model_available", return_value=True):
+        with patch("src.components.suggestions.ensure_model_available", return_value=True):
             with patch("ollama.Client") as mock_client_cls:
                 mock_client = MagicMock()
                 mock_client.chat.return_value = mock_resp
@@ -194,40 +194,40 @@ class TestSuggestions(unittest.TestCase):
 
     def test_query_ollama_unavailable_model(self):
         from unittest.mock import patch
-        from src.suggestions import query_ollama
+        from src.components.suggestions import query_ollama
 
-        with patch("src.suggestions.ensure_model_available", return_value=False):
+        with patch("src.components.suggestions.ensure_model_available", return_value=False):
             res = query_ollama("Some prompt", model_name="broken:model")
             self.assertIn("⚠️", res)
             self.assertIn("broken:model", res)
 
     def test_generate_suggestions_unavailable_model(self):
         from unittest.mock import patch
-        from src.suggestions import generate_suggestions
+        from src.components.suggestions import generate_suggestions
 
         reviews_map = {"crashes": ["App crashes on splash screen"]}
-        with patch("src.suggestions.ensure_model_available", return_value=False):
+        with patch("src.components.suggestions.ensure_model_available", return_value=False):
             res = generate_suggestions(reviews_map, model_name="broken:model")
             self.assertIn("⚠️", res)
             self.assertIn("broken:model", res)
 
     def test_generate_suggestions_success(self):
         from unittest.mock import patch
-        from src.suggestions import generate_suggestions
+        from src.components.suggestions import generate_suggestions
 
         reviews_map = {
             "crashes": ["Crashes when clicking profile button"],
             "ui/ux": ["Dark mode contrast is too low"]
         }
-        with patch("src.suggestions.ensure_model_available", return_value=True):
-            with patch("src.suggestions.query_ollama", return_value="1. Null check user profile.\n2. Add crashlytics."):
+        with patch("src.components.suggestions.ensure_model_available", return_value=True):
+            with patch("src.components.suggestions.query_ollama", return_value="1. Null check user profile.\n2. Add crashlytics."):
                 res = generate_suggestions(reviews_map, model_name="qwen3.5:0.8b")
                 self.assertIn("Suggestions for: **Crashes**", res)
                 self.assertIn("Null check user profile", res)
 
     def test_get_installed_models_string_format(self):
         from unittest.mock import patch, MagicMock
-        from src.suggestions import get_installed_models
+        from src.components.suggestions import get_installed_models
 
         mock_list_resp = MagicMock()
         mock_list_resp.models = ["qwen3.5:0.8b", "llama3.2:1b"]
@@ -243,7 +243,7 @@ class TestSuggestions(unittest.TestCase):
 
     def test_query_ollama_content_with_think_tags(self):
         from unittest.mock import patch, MagicMock
-        from src.suggestions import query_ollama
+        from src.components.suggestions import query_ollama
 
         mock_msg = MagicMock()
         mock_msg.content = "<think>\nAnalyzing the issue thoroughly...\n</think>\n1. Implement pagination.\n2. Add indexes."
@@ -251,7 +251,7 @@ class TestSuggestions(unittest.TestCase):
         mock_resp = MagicMock()
         mock_resp.message = mock_msg
 
-        with patch("src.suggestions.ensure_model_available", return_value=True):
+        with patch("src.components.suggestions.ensure_model_available", return_value=True):
             with patch("ollama.Client") as mock_client_cls:
                 mock_client = MagicMock()
                 mock_client.chat.return_value = mock_resp
@@ -263,7 +263,7 @@ class TestSuggestions(unittest.TestCase):
 
     def test_query_ollama_content_unclosed_think_tag(self):
         from unittest.mock import patch, MagicMock
-        from src.suggestions import query_ollama
+        from src.components.suggestions import query_ollama
 
         mock_msg = MagicMock()
         mock_msg.content = "<think>\nLet me think about how to fix this...\n1. Use background thread.\n2. Add progress bar."
@@ -271,7 +271,7 @@ class TestSuggestions(unittest.TestCase):
         mock_resp = MagicMock()
         mock_resp.message = mock_msg
 
-        with patch("src.suggestions.ensure_model_available", return_value=True):
+        with patch("src.components.suggestions.ensure_model_available", return_value=True):
             with patch("ollama.Client") as mock_client_cls:
                 mock_client = MagicMock()
                 mock_client.chat.return_value = mock_resp
@@ -283,7 +283,7 @@ class TestSuggestions(unittest.TestCase):
 
     def test_query_ollama_skip_ensure_available(self):
         from unittest.mock import patch, MagicMock
-        from src.suggestions import query_ollama
+        from src.components.suggestions import query_ollama
 
         mock_msg = MagicMock()
         mock_msg.content = "1. Cache data locally."
@@ -291,7 +291,7 @@ class TestSuggestions(unittest.TestCase):
         mock_resp = MagicMock()
         mock_resp.message = mock_msg
 
-        with patch("src.suggestions.ensure_model_available") as mock_ensure:
+        with patch("src.components.suggestions.ensure_model_available") as mock_ensure:
             with patch("ollama.Client") as mock_client_cls:
                 mock_client = MagicMock()
                 mock_client.chat.return_value = mock_resp
@@ -303,7 +303,7 @@ class TestSuggestions(unittest.TestCase):
 
     def test_generate_suggestions_no_ollama_installed(self):
         from unittest.mock import patch
-        import src.suggestions as sugg_mod
+        import src.components.suggestions as sugg_mod
 
         with patch.object(sugg_mod, "HAS_OLLAMA", False):
             res = sugg_mod.generate_suggestions({"crashes": ["crash 1"]})

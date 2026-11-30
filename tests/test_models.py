@@ -7,12 +7,12 @@ from unittest.mock import MagicMock
 import joblib
 import torch
 
-from src.models import (
+from src.components.models import (
     _resolve_resource_path,
     ModelBundle,
     load_resources
 )
-from src.config import (
+from src.components.config import (
     HF_MLB_FILE,
     HF_ENSEMBLE_FILE,
     HF_TFIDF_FILE,
@@ -70,7 +70,7 @@ class TestModels(unittest.TestCase):
         self.assertIn(sentiments[3], ("Positive", "Negative"))
 
     def test_load_resources_singleton(self):
-        import src.models as models_mod
+        import src.components.models as models_mod
         sentinel_bundle = MagicMock()
         old_bundle = models_mod._GLOBAL_MODEL_BUNDLE
         try:

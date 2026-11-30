@@ -3,7 +3,7 @@ Integration tests for FastAPI endpoints and static frontend serving.
 """
 import unittest
 from fastapi.testclient import TestClient
-from src.api import app
+from src.components.api import app
 
 
 class TestAPI(unittest.TestCase):
@@ -20,7 +20,7 @@ class TestAPI(unittest.TestCase):
 
     def test_models_endpoint(self):
         from unittest.mock import patch
-        with patch("src.suggestions.get_installed_models", return_value=["qwen3.5:0.8b", "llama3.2:1b"]):
+        with patch("src.components.suggestions.get_installed_models", return_value=["qwen3.5:0.8b", "llama3.2:1b"]):
             response = self.client.get("/api/models")
             self.assertEqual(response.status_code, 200)
             data = response.json()
@@ -30,7 +30,7 @@ class TestAPI(unittest.TestCase):
 
     def test_models_endpoint_empty_installed(self):
         from unittest.mock import patch
-        with patch("src.suggestions.get_installed_models", return_value=[]):
+        with patch("src.components.suggestions.get_installed_models", return_value=[]):
             response = self.client.get("/api/models")
             self.assertEqual(response.status_code, 200)
             data = response.json()
@@ -67,7 +67,7 @@ class TestAPI(unittest.TestCase):
             "reviews": [{"reviewId": "1", "content": "Great app", "sentiment": "Positive"}],
             "suggestions_markdown": "None"
         }
-        with patch("src.api.analyze_reviews_data", return_value=mock_payload) as mock_analyze:
+        with patch("src.components.api.analyze_reviews_data", return_value=mock_payload) as mock_analyze:
             response = self.client.post("/api/analyze", json={
                 "app_id": "com.test.app",
                 "count": 20,
@@ -86,7 +86,7 @@ class TestAPI(unittest.TestCase):
 
     def test_analyze_server_error_500(self):
         from unittest.mock import patch
-        with patch("src.api.analyze_reviews_data", side_effect=RuntimeError("Scraper connection timeout")):
+        with patch("src.components.api.analyze_reviews_data", side_effect=RuntimeError("Scraper connection timeout")):
             response = self.client.post("/api/analyze", json={"app_id": "com.test.app", "count": 20})
             self.assertEqual(response.status_code, 500)
             data = response.json()

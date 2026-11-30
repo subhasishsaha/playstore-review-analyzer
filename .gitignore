@@ -19,28 +19,29 @@ htmlcov/
 # Jupyter & Notebook Checkpoints
 .ipynb_checkpoints/
 
-# ML Models (track .gitkeep only)
-Models/*
-!Models/.gitkeep
-
-# Scraped Review Data (Volume Storage)
-data/
-
 # Operational & Local Utility Scripts
-scripts/score.py
-scripts/update_local_model.py
+scripts/
+Scripts/
 
 # Audit & Agent Temporary Artifacts
 .audit/
 .agents/
 .memory/
-.repo-push/.scratch/
+.repo-push/
+
+# ML Models (track .gitkeep only)
+models/
+Models/
+
+# Scraped Review Data (Volume Storage)
+data/
 
 # OS-specific Files
 .DS_Store
 Thumbs.db
 *.log
 
-
+# Review & Presentation Artifacts
+review/
 Review/
 DOCKER_OVERVIEW.md
