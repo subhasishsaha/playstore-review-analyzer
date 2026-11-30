@@ -14,20 +14,13 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-# Ensure path resolution
-COMPONENTS_DIR = Path(__file__).resolve().parent
-SRC_DIR = COMPONENTS_DIR.parent
-PROJECT_ROOT = SRC_DIR.parent
-FRONTEND_DIR = SRC_DIR / "frontend"
-if not FRONTEND_DIR.is_dir():
-    FRONTEND_DIR = PROJECT_ROOT / "frontend"
-
-for _p in (COMPONENTS_DIR, SRC_DIR, PROJECT_ROOT):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
-
+from src.components.config import (
+    DEFAULT_OLLAMA_MODEL,
+    DEFAULT_REVIEW_COUNT,
+    FRONTEND_DIR,
+    PROJECT_ROOT,
+)
 from src.components.pipeline import analyze_reviews_data
-from src.components.config import DEFAULT_OLLAMA_MODEL, DEFAULT_REVIEW_COUNT
 
 
 @asynccontextmanager

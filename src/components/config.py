@@ -57,6 +57,16 @@ DEFAULT_COUNTRY = os.getenv("DEFAULT_COUNTRY", "us").strip() or "us"
 # UI Display
 DISPLAY_COLUMNS = ['userName', 'content', 'at', 'appVersion', 'sentiment', 'labels']
 
-# Review Storage Configuration
+# Project Directory Anchors
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+SRC_DIR = PROJECT_ROOT / "src"
+COMPONENTS_DIR = SRC_DIR / "components"
+FRONTEND_DIR = SRC_DIR / "frontend"
+MODELS_DIR = PROJECT_ROOT / "models"
 DATA_DIR = Path(os.getenv("DATA_DIR", "").strip() or (PROJECT_ROOT / "data"))
+
+# One-time sys.path bootstrapping for hermetic module execution
+import sys
+for _p in (PROJECT_ROOT, SRC_DIR, COMPONENTS_DIR):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))

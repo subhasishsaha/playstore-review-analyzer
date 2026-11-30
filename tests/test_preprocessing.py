@@ -3,10 +3,30 @@ Unit tests for text preprocessing and English language filtering.
 """
 import unittest
 import pandas as pd
-from src.preprocessing import preprocess, filter_english_sentences, prepare_cleaned_reviews
+from src.preprocessing import (
+    preprocess,
+    filter_english_sentences,
+    prepare_cleaned_reviews,
+    clean_aspect_label,
+    format_aspect_tags,
+)
 
 
 class TestPreprocessing(unittest.TestCase):
+    def test_clean_aspect_label(self):
+        self.assertEqual(clean_aspect_label("Bugs"), "bugs")
+        self.assertEqual(clean_aspect_label("  UI/UX  "), "ui/ux")
+        self.assertEqual(clean_aspect_label("unknown"), "")
+        self.assertEqual(clean_aspect_label("Unknown"), "")
+        self.assertEqual(clean_aspect_label(None), "")
+        self.assertEqual(clean_aspect_label(float("nan")), "")
+
+    def test_format_aspect_tags(self):
+        self.assertEqual(format_aspect_tags(["bugs", "ui/ux"]), "Bugs, Ui/Ux")
+        self.assertEqual(format_aspect_tags(["unknown", "performance"]), "Performance")
+        self.assertEqual(format_aspect_tags([]), "")
+        self.assertEqual(format_aspect_tags("bugs"), "Bugs")
+        self.assertEqual(format_aspect_tags(None), "")
     def test_preprocess_cleans_urls_and_html(self):
         text = "Check this out <p>Great app!</p> https://example.com/download www.test.com"
         cleaned = preprocess(text)

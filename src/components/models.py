@@ -5,13 +5,8 @@ import sys
 from pathlib import Path
 from typing import List, Tuple
 
-# Ensure project root and source directories are in sys.path
-_COMPONENTS_DIR = Path(__file__).resolve().parent
-_SRC_DIR = _COMPONENTS_DIR.parent
-_PROJECT_ROOT = _SRC_DIR.parent
-for _p in (_COMPONENTS_DIR, _SRC_DIR, _PROJECT_ROOT):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
+from pathlib import Path
+from typing import List, Tuple
 
 import joblib
 import numpy as np
@@ -29,6 +24,8 @@ from src.components.config import (
     BASE_ROBERTA_MODEL,
     SENTIMENT_BATCH_SIZE,
     MAX_SEQUENCE_LENGTH,
+    PROJECT_ROOT,
+    MODELS_DIR,
 )
 
 
@@ -66,13 +63,10 @@ def _resolve_resource_path(relative_path: str, repo_id: str = HF_MODEL_REPO_ID) 
     """
     Returns path to a local model file if present in models/, otherwise downloads from Hugging Face Hub.
     """
-    project_root = Path(__file__).resolve().parents[2]
     candidates = [
-        project_root / "models" / relative_path,
-        project_root / "Models" / relative_path,
-        project_root / relative_path,
+        MODELS_DIR / relative_path,
+        PROJECT_ROOT / relative_path,
         Path("models") / relative_path,
-        Path("Models") / relative_path,
         Path(relative_path),
     ]
     for candidate in candidates:
@@ -81,6 +75,13 @@ def _resolve_resource_path(relative_path: str, repo_id: str = HF_MODEL_REPO_ID) 
 
     # Download from Hugging Face Hub
     return hf_hub_download(repo_id=repo_id, filename=relative_path)
+
+
+def _partition_valid_texts(texts: List[str]) -> Tuple[List[int], List[str]]:
+    """Partitions input texts into valid non-empty indices and corresponding trimmed strings."""
+    valid_indices = [i for i, t in enumerate(texts) if isinstance(t, str) and t.strip()]
+    valid_texts = [texts[i] for i in valid_indices]
+    return valid_indices, valid_texts
 
 
 class ModelBundle:
@@ -103,12 +104,11 @@ class ModelBundle:
         if not texts:
             return []
 
+        valid_indices, valid_texts = _partition_valid_texts(texts)
         results: List[Tuple[str, ...]] = [("unknown",)] * len(texts)
-        valid_indices = [i for i, t in enumerate(texts) if isinstance(t, str) and t.strip()]
         if not valid_indices:
             return results
 
-        valid_texts = [texts[i] for i in valid_indices]
         x_tfidf = self.tfidf.transform(valid_texts)
         y_pred = np.array(self.ensemble.predict(x_tfidf))
         all_labels = self.mlb.inverse_transform(y_pred)
@@ -124,12 +124,11 @@ class ModelBundle:
         if not texts:
             return []
 
+        valid_indices, valid_texts = _partition_valid_texts(texts)
         results = ["Negative"] * len(texts)
-        valid_indices = [i for i, t in enumerate(texts) if isinstance(t, str) and t.strip()]
         if not valid_indices:
             return results
 
-        valid_texts = [texts[i] for i in valid_indices]
         _infer_ctx = getattr(torch, "inference_mode", torch.no_grad)
         for i in range(0, len(valid_texts), batch_size):
             batch = valid_texts[i:i + batch_size]

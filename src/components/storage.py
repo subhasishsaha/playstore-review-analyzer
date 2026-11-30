@@ -13,15 +13,8 @@ from typing import List, Dict, Any, Optional, Union
 import numpy as np
 import pandas as pd
 
-# Ensure project root and source directories are in sys.path
-_COMPONENTS_DIR = Path(__file__).resolve().parent
-_SRC_DIR = _COMPONENTS_DIR.parent
-_PROJECT_ROOT = _SRC_DIR.parent
-for _p in (_COMPONENTS_DIR, _SRC_DIR, _PROJECT_ROOT):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
-
 from src.components.config import DATA_DIR
+from src.components.preprocessing import format_aspect_tags
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +32,13 @@ def sanitize_app_id(app_id: str) -> str:
     return safe or "unknown_app"
 
 
+def get_review_sort_type(sort_order: str) -> str:
+    """
+    Normalizes sort order string to canonical 'most_relevant' or 'newest'.
+    """
+    return "most_relevant" if "relevant" in str(sort_order).strip().lower() else "newest"
+
+
 def format_review_filename(
     sort_order: str,
     review_count: int,
@@ -51,8 +51,7 @@ def format_review_filename(
     """
     ts = timestamp or datetime.datetime.now()
     ts_str = ts.strftime("%Y%m%d_%H%M%S")
-    sort_clean = str(sort_order).strip().lower()
-    review_type = "most_relevant" if "relevant" in sort_clean else "newest"
+    review_type = get_review_sort_type(sort_order)
     ext = extension.lstrip(".")
     return f"{ts_str}_{int(review_count)}_{review_type}.{ext}"
 
@@ -141,11 +140,7 @@ def save_reviews_to_json(
 
     # Ensure 'tags' string is populated from 'labels' if present
     if "labels" in df.columns and "tags" not in df.columns:
-        df["tags"] = df["labels"].apply(
-            lambda lbls: ", ".join(str(l).strip() for l in lbls if l and str(l).strip().lower() != "unknown")
-            if isinstance(lbls, (list, tuple))
-            else (str(lbls).strip() if pd.notna(lbls) else "")
-        )
+        df["tags"] = df["labels"].apply(format_aspect_tags)
 
     # Preferred column ordering for maximum clarity
     # When 'tags' is present, exclude 'labels' to avoid duplicating aspect categorization
@@ -168,8 +163,7 @@ def save_reviews_to_json(
     sanitized_reviews = [_sanitize_for_json(r) for r in raw_records]
 
     ts = timestamp or datetime.datetime.now()
-    sort_clean = str(sort_order).strip().lower()
-    review_type = "most_relevant" if "relevant" in sort_clean else "newest"
+    review_type = get_review_sort_type(sort_order)
 
     filename = format_review_filename(
         sort_order=sort_order,

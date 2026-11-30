@@ -11,14 +11,6 @@ from typing import Dict, List
 import pandas as pd
 import numpy as np
 
-# Ensure project root and source directories are in sys.path
-_COMPONENTS_DIR = Path(__file__).resolve().parent
-_SRC_DIR = _COMPONENTS_DIR.parent
-_PROJECT_ROOT = _SRC_DIR.parent
-for _p in (_COMPONENTS_DIR, _SRC_DIR, _PROJECT_ROOT):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
-
 try:
     import ollama
     HAS_OLLAMA = True
@@ -32,8 +24,41 @@ from src.components.config import (
     MAX_REVIEWS_PER_LABEL_SUGGESTION,
     MAX_REVIEWS_PER_LABEL_ANALYSIS,
 )
+from src.components.preprocessing import clean_aspect_label
 
 logger = logging.getLogger(__name__)
+
+_NO_OLLAMA_LIB_MSG = (
+    "⚠️ The 'ollama' Python library is not installed. "
+    "Please run 'pip install ollama' to enable local AI suggestions."
+)
+_ACTION_ITEM_PREFIXES = ("1.", "2.", "3.", "* ", "- ", "Fix ", "• ")
+
+
+def _format_model_unavailable_msg(model: str) -> str:
+    return (
+        f"⚠️ Model '{model}' is not available in Ollama and could not be retrieved. "
+        f"Please ensure Ollama is running (`ollama serve`) and the model exists."
+    )
+
+
+def _extract_actionable_lines(text: str, max_items: int = 3, reverse: bool = False) -> str:
+    """
+    Extracts bulleted or numbered recommendation lines from text or model thinking blocks.
+    """
+    if not text:
+        return ""
+    lines = [l.strip() for l in text.split("\n") if l.strip()]
+    if reverse:
+        candidates = []
+        for line in reversed(lines):
+            if any(line.startswith(p) for p in _ACTION_ITEM_PREFIXES):
+                candidates.insert(0, line)
+                if len(candidates) >= max_items:
+                    break
+        return "\n".join(candidates)
+    candidates = [l for l in lines if any(l.startswith(p) for p in _ACTION_ITEM_PREFIXES)]
+    return "\n".join(candidates[:max_items]) if candidates else ""
 
 
 def prepare_label_to_reviews(df, max_reviews_per_label: int = MAX_REVIEWS_PER_LABEL_ANALYSIS) -> Dict[str, List[str]]:
@@ -72,15 +97,8 @@ def prepare_label_to_reviews(df, max_reviews_per_label: int = MAX_REVIEWS_PER_LA
             continue
 
         for label in labels:
-            if label is None:
-                continue
-            try:
-                if pd.isna(label):
-                    continue
-            except (ValueError, TypeError):
-                continue
-            clean = str(label).strip().lower()
-            if clean and clean != "unknown":
+            clean = clean_aspect_label(label)
+            if clean:
                 label_to_reviews[clean].append(content.strip())
 
     return {k: list(dict.fromkeys(v))[:max_reviews_per_label] for k, v in label_to_reviews.items()}
@@ -180,10 +198,7 @@ def query_ollama(
     Cleans reasoning model thinking tags (<think>...</think>) for polished user output.
     """
     if not HAS_OLLAMA:
-        return (
-            "⚠️ The 'ollama' Python library is not installed. "
-            "Please run 'pip install ollama' to enable local AI suggestions."
-        )
+        return _NO_OLLAMA_LIB_MSG
 
     clean_model = (model_name or "").strip() or DEFAULT_OLLAMA_MODEL
     clean_url = str(base_url).strip()
@@ -192,10 +207,7 @@ def query_ollama(
     if ensure_available:
         available = ensure_model_available(model_name=clean_model, base_url=clean_url)
         if not available:
-            return (
-                f"⚠️ Model '{clean_model}' is not available in Ollama and could not be retrieved. "
-                f"Please ensure Ollama is running (`ollama serve`) and model '{clean_model}' is available."
-            )
+            return _format_model_unavailable_msg(clean_model)
 
     try:
         client = _build_ollama_client(base_url=clean_url, timeout=120.0, connect_timeout=5.0)
@@ -236,29 +248,12 @@ def query_ollama(
                     answer = cleaned
                 else:
                     think_match = re.search(r"<think>(.*?)</think>", answer, flags=re.DOTALL)
-                    think_text = think_match.group(1) if think_match else ""
-                    lines = [l.strip() for l in think_text.split("\n") if l.strip()]
-                    candidates = [l for l in lines if any(l.startswith(p) for p in ["1.", "2.", "3.", "* ", "- ", "Fix ", "• "])]
-                    if candidates:
-                        answer = "\n".join(candidates[:3])
+                    answer = _extract_actionable_lines(think_match.group(1) if think_match else "")
             else:
-                raw_think = answer.replace("<think>", "").strip()
-                lines = [l.strip() for l in raw_think.split("\n") if l.strip()]
-                candidates = [l for l in lines if any(l.startswith(p) for p in ["1.", "2.", "3.", "* ", "- ", "Fix ", "• "])]
-                if candidates:
-                    answer = "\n".join(candidates[:3])
+                answer = _extract_actionable_lines(answer.replace("<think>", ""))
 
         if not answer and thinking:
-            # Fallback for reasoning models if thinking attribute was used
-            lines = [l.strip() for l in str(thinking).split("\n") if l.strip()]
-            candidates = []
-            for line in reversed(lines):
-                if any(line.startswith(p) for p in ["1.", "2.", "3.", "* ", "- ", "Fix ", "• "]):
-                    candidates.insert(0, line)
-                    if len(candidates) >= 3:
-                        break
-            if candidates:
-                answer = "\n".join(candidates)
+            answer = _extract_actionable_lines(str(thinking), reverse=True)
 
         return answer if answer else "No suggestions generated."
 
@@ -279,10 +274,7 @@ def generate_suggestions(
     Prompts Qwen via the official ollama library to produce actionable recommendations based on negative reviews per category.
     """
     if not HAS_OLLAMA:
-        return (
-            "⚠️ The 'ollama' Python library is not installed. "
-            "Please run 'pip install ollama' to enable local AI suggestions."
-        )
+        return _NO_OLLAMA_LIB_MSG
 
     if not label_to_reviews:
         return "No actionable negative reviews found to generate suggestions."
@@ -292,10 +284,7 @@ def generate_suggestions(
 
     # Pre-verify model availability once before iterating through labels
     if not ensure_model_available(model_name=clean_model, base_url=clean_url):
-        return (
-            f"⚠️ Model '{clean_model}' is not available in Ollama and could not be retrieved. "
-            f"Please ensure Ollama is running (`ollama serve`) and the model exists."
-        )
+        return _format_model_unavailable_msg(clean_model)
 
     # Prioritize top categories by complaint frequency (up to 5 categories)
     sorted_labels = sorted(label_to_reviews.items(), key=lambda x: len(x[1]), reverse=True)[:5]

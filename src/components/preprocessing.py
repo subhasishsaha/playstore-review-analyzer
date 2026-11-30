@@ -89,3 +89,32 @@ def prepare_cleaned_reviews(df):
         df_processed.dropna(subset=["content_processed"], inplace=True)
 
     return df_processed
+
+
+def clean_aspect_label(label: object) -> str:
+    """
+    Normalizes an aspect category label (lowercase, whitespace-stripped, omitting 'unknown' and empty).
+    """
+    if label is None:
+        return ""
+    try:
+        if pd.isna(label):
+            return ""
+    except (ValueError, TypeError):
+        pass
+    cleaned = str(label).strip().lower()
+    return "" if cleaned == "unknown" else cleaned
+
+
+def format_aspect_tags(labels: object) -> str:
+    """
+    Formats a collection of aspect labels into a clean comma-separated tags string.
+    """
+    if isinstance(labels, (list, tuple, set, np.ndarray, pd.Series)):
+        valid = [clean_aspect_label(l) for l in labels]
+        return ", ".join(l.title() for l in valid if l)
+    if pd.notna(labels):
+        cleaned = clean_aspect_label(labels)
+        return cleaned.title() if cleaned else ""
+    return ""
+

@@ -13,7 +13,8 @@ from src.storage import (
     sanitize_app_id,
     format_review_filename,
     save_reviews_to_json,
-    save_reviews_to_csv
+    save_reviews_to_csv,
+    get_review_sort_type,
 )
 
 
@@ -35,6 +36,12 @@ class TestStorage(unittest.TestCase):
         self.assertNotIn("\\", sanitized)
         # Empty string fallback
         self.assertEqual(sanitize_app_id(""), "unknown_app")
+
+    def test_get_review_sort_type(self):
+        self.assertEqual(get_review_sort_type("Most Relevant"), "most_relevant")
+        self.assertEqual(get_review_sort_type("relevant"), "most_relevant")
+        self.assertEqual(get_review_sort_type("Newest"), "newest")
+        self.assertEqual(get_review_sort_type("other"), "newest")
 
     def test_format_review_filename(self):
         fixed_time = datetime.datetime(2026, 11, 29, 22, 45, 0)

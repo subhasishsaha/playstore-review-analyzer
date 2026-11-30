@@ -10,17 +10,9 @@ from typing import Dict, Tuple, Any
 import pandas as pd
 import numpy as np
 
-# Ensure project root and source directories are in sys.path
-_COMPONENTS_DIR = Path(__file__).resolve().parent
-_SRC_DIR = _COMPONENTS_DIR.parent
-_PROJECT_ROOT = _SRC_DIR.parent
-for _p in (_COMPONENTS_DIR, _SRC_DIR, _PROJECT_ROOT):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
-
 from src.components.config import DISPLAY_COLUMNS, DEFAULT_OLLAMA_MODEL
 from src.components.scraper import scrape_reviews
-from src.components.preprocessing import prepare_cleaned_reviews
+from src.components.preprocessing import prepare_cleaned_reviews, format_aspect_tags, clean_aspect_label
 from src.components.models import load_resources
 from src.components.suggestions import prepare_label_to_reviews, generate_suggestions
 from src.components.storage import save_reviews_to_json, _sanitize_for_json
@@ -83,11 +75,7 @@ def analyze_reviews_data(
 
     df_processed["labels"] = [list(lbls) if isinstance(lbls, (list, tuple)) else [lbls] for lbls in predicted_labels]
     df_processed["sentiment"] = predicted_sentiments
-    df_processed["tags"] = df_processed["labels"].apply(
-        lambda lbls: ", ".join(str(l).strip() for l in lbls if l and str(l).strip().lower() != "unknown")
-        if isinstance(lbls, (list, tuple))
-        else (str(lbls).strip() if pd.notna(lbls) else "")
-    )
+    df_processed["tags"] = df_processed["labels"].apply(format_aspect_tags)
 
     # Set df to df_processed containing all predictions and columns
     df = df_processed.reset_index(drop=True)
@@ -103,8 +91,8 @@ def analyze_reviews_data(
     for labels in df["labels"]:
         if isinstance(labels, (list, tuple)):
             for l in labels:
-                clean_l = str(l).strip().lower()
-                if clean_l and clean_l != "unknown":
+                clean_l = clean_aspect_label(l)
+                if clean_l:
                     all_aspects.append(clean_l.title())
 
     labels_distribution = dict(Counter(all_aspects).most_common())
@@ -115,8 +103,8 @@ def analyze_reviews_data(
         if s not in ("Positive", "Negative") or not isinstance(row_labels, (list, tuple)):
             continue
         for l in row_labels:
-            clean_l = str(l).strip().lower()
-            if clean_l and clean_l != "unknown":
+            clean_l = clean_aspect_label(l)
+            if clean_l:
                 sentiment_by_label[clean_l.title()][s] += 1
 
     # AI Suggestions via Ollama (using user-requested model or default)

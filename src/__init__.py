@@ -8,6 +8,8 @@ __all__ = [
     "preprocess",
     "filter_english_sentences",
     "prepare_cleaned_reviews",
+    "clean_aspect_label",
+    "format_aspect_tags",
     "scrape_reviews",
     "prepare_label_to_reviews",
     "generate_suggestions",

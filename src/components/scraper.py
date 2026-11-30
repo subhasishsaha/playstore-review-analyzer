@@ -1,17 +1,7 @@
 """
 Scraper module for fetching Google Play Store user reviews.
 """
-import sys
-from pathlib import Path
 from typing import List, Dict, Any
-
-# Ensure project root and source directories are in sys.path
-_COMPONENTS_DIR = Path(__file__).resolve().parent
-_SRC_DIR = _COMPONENTS_DIR.parent
-_PROJECT_ROOT = _SRC_DIR.parent
-for _p in (_COMPONENTS_DIR, _SRC_DIR, _PROJECT_ROOT):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
 
 try:
     from google_play_scraper import reviews, Sort
