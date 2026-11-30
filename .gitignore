@@ -30,8 +30,10 @@ Scripts/
 .repo-push/
 
 # ML Models (track .gitkeep only)
-models/
-Models/
+models/*
+!models/.gitkeep
+Models/*
+!Models/.gitkeep
 
 # Scraped Review Data (Volume Storage)
 data/

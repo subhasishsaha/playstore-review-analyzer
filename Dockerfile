@@ -24,8 +24,8 @@ COPY src/ ./src/
 COPY docs/ ./docs/
 COPY models/ ./models/
 
-# Create data directory with proper ownership for persistence volume
-RUN mkdir -p /app/data
+# Create data and models directory with proper ownership for persistence volume
+RUN mkdir -p /app/data /app/models
 
 # Create and switch to non-root user for security
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
